@@ -29,6 +29,11 @@ Esc（tool 页）──► 隐藏到托盘
 
 **桌面窗口的圆角要自己画。** 系统窗口没有阴影，配置 `decorations: false` + `transparent: true`，由 `.frame__surface` 画 12px 圆角；圆角外是透明的，露出来的就是桌面。桌面端不留 20px 的阴影 padding——窗口边界就是内容边界。浏览器预览里仍保留那圈 padding 用来展示 `shadow-window`。
 
+**无边框窗口的拖动有两条硬要求**，少一条就是完全拖不动：
+
+1. 拖动区必须带 `data-tauri-drag-region`。Tauri 2.13 支持 `="deep"`，表示子树内任意位置都能拖；标题栏用这个值，因为文字和图标都在子元素里。按钮等可点击元素会自动阻断拖动，不需要额外处理。
+2. `capabilities/default.json` 必须显式授予 `core:window:allow-start-dragging`。`core:window:default` 只包含查询类命令，**不包含** `start_dragging`；漏掉时前端看着一切正常，但 mousedown 触发的拖动调用会被 ACL 静默拒绝。
+
 ## 托盘行为
 
 - 点关闭按钮 = 隐藏到托盘，不退出。退出走托盘菜单，避免误关。

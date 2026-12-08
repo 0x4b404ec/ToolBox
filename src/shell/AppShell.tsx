@@ -29,7 +29,7 @@ function toolComponent(tool: ToolModule): LazyExoticComponent<ToolComponent> {
 
 function TitleBar({ desktop }: { desktop: boolean }) {
   return (
-    <header className="titlebar" data-tauri-drag-region>
+    <header className="titlebar" data-tauri-drag-region="deep">
       <div className="titlebar__brand">
         <span className="titlebar__mark">
           <Sparkles size={12} />

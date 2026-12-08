@@ -214,6 +214,7 @@ export function FloatingCard({
       <div className="fc__card" style={cardStyle}>
         <header
           className="fc__head"
+          data-tauri-drag-region={desktop ? 'deep' : undefined}
           onPointerDown={handleDragDown}
           onPointerMove={handleDragMove}
           onPointerUp={handleDragUp}
@@ -235,7 +236,6 @@ export function FloatingCard({
           <span
             className="fc__title"
             title={meta ? `${title} · ${meta}` : title}
-            data-tauri-drag-region={desktop ? '' : undefined}
           >
             {title}
           </span>
