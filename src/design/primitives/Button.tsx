@@ -30,6 +30,8 @@ export function Button({ variant = 'secondary', size = 'md', className, type = '
       className={cn(
         'rounded-full',
         size === 'md' ? 'h-10 px-5' : 'h-8 px-4',
+        // Tailwind v4 的 border 默认用 currentColor，不显式指定会和文字一样黑
+        variant === 'secondary' && 'border-border',
         className,
       )}
       {...rest}

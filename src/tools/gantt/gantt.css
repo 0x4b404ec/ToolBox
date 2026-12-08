@@ -127,15 +127,15 @@
   font-size: 10px;
   font-weight: 600;
   line-height: 1;
-  color: var(--text-2);
+  color: var(--text-1);
   white-space: nowrap;
   overflow: hidden;
   pointer-events: none;
 }
 
+/* 进度覆盖到的那一段用白字：底色是 --primary（近黑），深色字会看不见 */
 .gantt__bar-label--on-fill {
-  color: #fff;
-  text-shadow: 0 1px 2px rgba(56, 36, 140, 0.4);
+  color: #ffffff;
 }
 
 .gantt__today {

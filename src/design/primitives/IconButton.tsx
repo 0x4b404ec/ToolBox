@@ -20,7 +20,7 @@ export function IconButton({ label, size = 'md', className, type = 'button', ...
       size={size === 'sm' ? 'icon-sm' : 'icon'}
       aria-label={label}
       title={label}
-      className={cn('rounded-2xl bg-transparent', className)}
+      className={cn('rounded-2xl border-border bg-transparent', className)}
       {...rest}
     />
   );

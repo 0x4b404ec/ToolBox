@@ -35,12 +35,14 @@ p {
   margin: 0;
 }
 
+/* 只统一字体，不接管颜色。
+   以前这里写了 `color: inherit`，它是无层级规则，会盖掉 shadcn 组件上的
+   text-primary-foreground，导致黑底按钮的文字也是黑的。 */
 button,
 input,
 textarea,
 select {
   font: inherit;
-  color: inherit;
 }
 
 button {
