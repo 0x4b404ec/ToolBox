@@ -1,0 +1,135 @@
+/* JSON 格式化：双栏编辑/结果，两栏各自内部滚动，页面本身不滚 */
+
+.json {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-4);
+  flex: 1;
+  min-height: 0;
+}
+
+.json__pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-height: 0;
+  padding: var(--s-3);
+}
+
+.json__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: 34px;
+}
+
+.json__label {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.json__meta {
+  font-size: var(--fs-tiny);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.json__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.json__indent {
+  width: 96px;
+  height: 34px;
+  border-radius: var(--r-xs);
+  font-size: var(--fs-xs);
+}
+
+.json__input {
+  flex: 1;
+  min-height: 0;
+  resize: none;
+}
+
+/* 输出区固定等宽、保留空白，超出就内部滚动——不做自动换行，
+   否则长字符串会把 JSON 结构挤断，看不出层级 */
+.json__output {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: var(--s-3);
+  overflow: auto;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  box-shadow: inset 3px 3px 7px var(--shadow-lo), inset -3px -3px 7px var(--shadow-hi);
+  font-family: 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  white-space: pre;
+  tab-size: 2;
+  color: var(--syntax-punct);
+}
+
+.json__placeholder {
+  color: var(--text-3);
+}
+
+.json__error,
+.json__ok,
+.json__hint {
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-xs);
+  font-size: var(--fs-xs);
+}
+
+.json__error {
+  background: rgba(239, 90, 111, 0.12);
+  color: var(--danger-text);
+}
+
+.json__ok {
+  background: rgba(47, 191, 143, 0.12);
+  color: var(--ok-text);
+}
+
+.json__hint {
+  color: var(--text-3);
+}
+
+/* 语法着色 */
+.tok-key {
+  color: var(--syntax-key);
+}
+
+.tok-string {
+  color: var(--syntax-string);
+}
+
+.tok-number {
+  color: var(--syntax-number);
+}
+
+.tok-literal {
+  color: var(--syntax-literal);
+}
+
+.tok-plain {
+  color: var(--syntax-punct);
+}
+
+@media (max-width: 860px) {
+  .json {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .json__pane {
+    min-height: 220px;
+  }
+}

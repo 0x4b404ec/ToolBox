@@ -1,0 +1,147 @@
+/* 番茄钟：左侧表盘，右侧统计与配置 */
+
+.pomo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(260px, 0.9fr);
+  gap: var(--s-4);
+  align-items: start;
+}
+
+.pomo__dial-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-5);
+}
+
+.pomo__dial {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 288px);
+}
+
+.pomo__ring {
+  width: 100%;
+  height: auto;
+}
+
+.pomo__center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.pomo__time {
+  font-size: 46px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.pomo__phase {
+  font-size: var(--fs-tiny);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.pomo__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+
+.pomo__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.pomo__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-5);
+}
+
+.pomo__heading {
+  font-size: var(--fs-tiny);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.pomo__stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-3);
+}
+
+.pomo__stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pomo__stats strong {
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.pomo__stats span {
+  font-size: var(--fs-tiny);
+  color: var(--text-3);
+}
+
+.pomo__durations {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+
+.pomo__duration {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pomo__duration > span {
+  font-size: var(--fs-tiny);
+  color: var(--text-3);
+}
+
+.pomo__num {
+  height: 38px;
+  padding: 0 var(--s-2);
+}
+
+.pomo__num .tb-field__input {
+  font-variant-numeric: tabular-nums;
+}
+
+.pomo__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+@media (max-width: 900px) {
+  .pomo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

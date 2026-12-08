@@ -2,6 +2,7 @@ import { Command, Info, Palette } from 'lucide-react';
 import { useState } from 'react';
 import { Button, Card, Toggle } from '../../design/primitives';
 import { readJson, writeJson } from '../../services/storage';
+import { ToolLayout } from '../../shell/ToolLayout';
 
 export interface SettingsViewProps {
   hotkey: string;
@@ -40,12 +41,7 @@ export function SettingsView({ hotkey, desktop, onOpenTool }: SettingsViewProps)
   };
 
   return (
-    <div className="settings">
-      <header className="settings__head">
-        <h1>设置</h1>
-        <p>改动即时保存到本地，没有确认按钮。</p>
-      </header>
-
+    <ToolLayout title="设置" description="改动即时保存到本地，没有确认按钮。">
       <Card className="settings__card">
         <h2 className="settings__title">
           <Command size={15} aria-hidden />
@@ -115,6 +111,6 @@ export function SettingsView({ hotkey, desktop, onOpenTool }: SettingsViewProps)
           </Button>
         </div>
       </Card>
-    </div>
+    </ToolLayout>
   );
 }

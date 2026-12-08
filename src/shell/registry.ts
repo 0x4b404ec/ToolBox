@@ -72,7 +72,15 @@ const wip = (
 });
 
 export const TOOLS: ToolModule[] = [
-  wip('json-format', 'JSON 格式化', 'dev', ['json', 'format', '格式化', '校验'], Braces),
+  {
+    id: 'json-format',
+    title: 'JSON 格式化',
+    category: 'dev',
+    keywords: ['json', 'format', '格式化', '校验', '压缩'],
+    icon: Braces,
+    status: 'ready',
+    load: () => import('../tools/json-format/View'),
+  },
   wip('encode', '编码转换', 'dev', ['base64', 'url', 'unicode', '编码', '转义'], Binary),
   wip('hash', '哈希与生成', 'dev', ['md5', 'sha', 'uuid', '密码', 'hash', '随机'], Hash),
   wip('timestamp', '时间戳转换', 'dev', ['time', 'unix', '日期', '时区'], Clock),
@@ -89,7 +97,15 @@ export const TOOLS: ToolModule[] = [
   wip('clipboard', '剪贴板历史', 'system', ['clipboard', '剪贴板', '复制'], ClipboardList),
   wip('screenshot', '截图与贴图', 'system', ['screenshot', '截图', '贴图', 'ocr'], Scissors),
   wip('process', '端口与进程', 'system', ['port', 'process', '端口', '进程'], MonitorCog),
-  wip('pomodoro', '番茄钟', 'life', ['pomodoro', '番茄', '计时', '专注'], Timer),
+  {
+    id: 'pomodoro',
+    title: '番茄钟',
+    category: 'life',
+    keywords: ['pomodoro', '番茄', '计时', '专注', '休息'],
+    icon: Timer,
+    status: 'ready',
+    load: () => import('../tools/pomodoro/View'),
+  },
   wip('notes', '快捷便签', 'life', ['note', '便签', 'todo', '备忘'], StickyNote),
 ];
 

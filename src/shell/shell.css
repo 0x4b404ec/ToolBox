@@ -363,27 +363,57 @@ html[data-shell='desktop'] .app__backdrop {
   font-size: var(--fs-sm);
 }
 
-/* ─────────────────────────── 设置页 ─────────────────────────── */
+/* ─────────────────────────── 工具页骨架 ─────────────────────────── */
 
-.settings {
+.toolpage {
   display: flex;
   flex-direction: column;
   gap: var(--s-4);
-  padding: var(--s-5) var(--s-5) var(--s-6);
-  max-width: 640px;
+  min-height: 100%;
+  padding: var(--s-5);
 }
 
-.settings__head h1 {
+.toolpage__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-4);
+  flex-wrap: wrap;
+}
+
+.toolpage__titles {
+  min-width: 0;
+}
+
+.toolpage__title {
   font-size: var(--fs-h2);
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 
-.settings__head p {
+.toolpage__desc {
+  max-width: 62ch;
   margin-top: var(--s-1);
   font-size: var(--fs-xs);
   color: var(--text-3);
 }
+
+.toolpage__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+
+.toolpage__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  flex: 1;
+  min-height: 0;
+}
+
+/* ─────────────────────────── 设置页 ─────────────────────────── */
 
 .settings__card {
   display: flex;

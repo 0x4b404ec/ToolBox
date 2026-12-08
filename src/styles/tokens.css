@@ -43,6 +43,20 @@
   --warn: #f2a33c;
   --danger: #ef5a6f;
 
+  /* 浅底上的「文字级」语义色。--ok/--danger 只适合画形状和底色，
+     直接拿来写小字对比度不足（约 2:1），所以单独给一套深色变体。 */
+  --ok-text: #1c8b66;
+  --danger-text: #c2374c;
+
+  /* ── 语法着色（JSON 等只读文本） ──
+     这几个是对比度验证过的深色变体，不要直接拿 --warn / --ok 当语法色：
+     它们在浅底上只有 2:1 左右，代码会糊成一片。 */
+  --syntax-key: #7d3cfc;
+  --syntax-string: #1c8b66;
+  --syntax-number: #2563eb;
+  --syntax-literal: #b45309;
+  --syntax-punct: #5b6270;
+
   /* ── 圆角 ── */
   --r-xs: 8px;
   --r-sm: 12px;
