@@ -142,25 +142,26 @@
   outline-offset: 1px;
 }
 
-/* 原生取色器伪装成一枚色块；系统对话框在窗口外，不受便签尺寸限制 */
-.fc__color-input {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  cursor: pointer;
+/* 颜色与透明度是低频操作：默认隐藏，鼠标进入标题栏或键盘聚焦时才出现。
+   用 opacity 而不是 display，按钮继续占位，出现时不会挤动标题。 */
+.fc__hover-only {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur) var(--ease), background var(--dur) var(--ease), color var(--dur) var(--ease);
 }
 
-.fc__color-input::-webkit-color-swatch-wrapper {
-  padding: 0;
+.fc__head:hover .fc__hover-only,
+.fc__head:focus-within .fc__hover-only {
+  opacity: 1;
+  pointer-events: auto;
 }
 
-.fc__color-input::-webkit-color-swatch {
-  border: 1px dashed var(--fc-head-line, rgba(0, 0, 0, 0.35));
-  border-radius: 50%;
+/* 触屏没有 hover，隐藏等于不可用 */
+@media (hover: none) {
+  .fc__hover-only {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 
 .fc__body {

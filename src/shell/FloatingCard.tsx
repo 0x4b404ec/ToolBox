@@ -112,6 +112,17 @@ export function FloatingCard({
     if (collapsed) setColorPickerOpen(false);
   }, [collapsed]);
 
+  // Esc 关闭颜色条。监听 window 而不是标题栏：点色块后焦点不一定在头部，
+  // 只挂 onKeyDown 会出现「按 Esc 没反应」。
+  useEffect(() => {
+    if (!colorPickerOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setColorPickerOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [colorPickerOpen]);
+
   // 外部几何变了（另一个窗口改了尺寸/位置）时同步回来
   useEffect(() => {
     if (host !== 'fixed' || !geometry) return;
@@ -266,12 +277,6 @@ export function FloatingCard({
           onPointerMove={handleDragMove}
           onPointerUp={handleDragUp}
           onPointerCancel={handleDragUp}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape' && colorPickerOpen) {
-              event.stopPropagation();
-              setColorPickerOpen(false);
-            }
-          }}
         >
           {colorPickerOpen && colorPickerAvailable ? (
             <>
@@ -292,19 +297,6 @@ export function FloatingCard({
                     }}
                   />
                 ))}
-
-                <input
-                  type="color"
-                  className="fc__color-input"
-                  aria-label="自定义颜色"
-                  title="自定义颜色"
-                  value={headerColor ?? '#fbf0b2'}
-                  onPointerDown={(event) => event.stopPropagation()}
-                  onChange={(event) => {
-                    onColorChange?.(event.target.value);
-                    setColorPickerOpen(false);
-                  }}
-                />
 
                 <button
                   type="button"
@@ -370,7 +362,7 @@ export function FloatingCard({
               {colorPickerAvailable && !collapsed ? (
                 <button
                   type="button"
-                  className="fc__btn"
+                  className="fc__btn fc__hover-only"
                   data-on={headerColor ? '' : undefined}
                   aria-label="便签颜色"
                   title="便签颜色"
@@ -383,7 +375,7 @@ export function FloatingCard({
 
               <button
                 type="button"
-                className="fc__btn fc__btn--text"
+                className="fc__btn fc__btn--text fc__hover-only"
                 aria-label={`透明度 ${Math.round(opacity * 100)}%，点击切换`}
                 title={`透明度 ${Math.round(opacity * 100)}%，点击切换`}
                 onPointerDown={(event) => event.stopPropagation()}
