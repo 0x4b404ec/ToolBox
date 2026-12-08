@@ -106,7 +106,15 @@ export const TOOLS: ToolModule[] = [
     status: 'ready',
     load: () => import('../tools/pomodoro/View'),
   },
-  wip('notes', '快捷便签', 'life', ['note', '便签', 'todo', '备忘'], StickyNote),
+  {
+    id: 'notes',
+    title: '快捷便签',
+    category: 'life',
+    keywords: ['note', '便签', '记事', '备忘', 'todo'],
+    icon: StickyNote,
+    status: 'ready',
+    load: () => import('../tools/notes/View'),
+  },
 ];
 
 export function findTool(id: string): ToolModule | undefined {
