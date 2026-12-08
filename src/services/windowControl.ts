@@ -20,10 +20,9 @@ export interface WindowGeometry {
 
 export const WINDOW_GEOMETRY: Record<WindowMode, WindowGeometry> = {
   launcher: { width: 640, height: 420, resizable: false, alwaysOnTop: true, skipTaskbar: true },
-  // 900 宽时内容区只有 606px，双栏工具（如 JSON 格式化）会挤成一团；
-  // 高度保持 660 是为了在 1366×768 的笔记本上不顶到任务栏。
-  tool: { width: 1040, height: 660, resizable: true, alwaysOnTop: false, skipTaskbar: false },
-  settings: { width: 1040, height: 660, resizable: true, alwaysOnTop: false, skipTaskbar: false },
+  // 主窗口三态都固定尺寸：这是工具箱，不是编辑器，拖大拖小只会让布局错位
+  tool: { width: 1040, height: 660, resizable: false, alwaysOnTop: false, skipTaskbar: false },
+  settings: { width: 1040, height: 660, resizable: false, alwaysOnTop: false, skipTaskbar: false },
 };
 
 async function currentWindow() {

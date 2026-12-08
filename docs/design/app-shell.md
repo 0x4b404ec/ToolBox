@@ -117,7 +117,7 @@ export interface ToolModule {
 
 **未做的**（刻意留白，不是遗漏）：拖动任务条改期、任务依赖箭头、里程碑、多视图（日/周/月）、人员工时统计。先把「看得清、改得动、知道谁负责」做扎实。
 
-## 托盘
+## 托盘与全局热键
 
 工具栏的关闭与最小化**都是隐藏到托盘**，不退出进程——这是「常驻工具箱」的前提。
 
@@ -127,6 +127,13 @@ export interface ToolModule {
 | Alt+F4 / 系统关闭 | Rust 侧 `WindowEvent::CloseRequested` → `prevent_close()` + `hide()`，**只对 `main` 窗口生效** |
 | 托盘左键 | 显示并聚焦主窗口 |
 | 托盘菜单 | 显示主面板 / 设置 / 退出 ToolBox |
+| 全局热键 | 候选链依次尝试，注册成功即用；按下后显示窗口并 emit `hotkey:summon` |
+
+**热键为什么是候选链而不是一个键**：`RegisterHotKey` 被占用时返回 1409，死守一个键等于功能永远不可用。本机上 `Alt+R` 和 `Ctrl+Alt+R` 都被别的程序占着，实际生效的是 `Alt+\``。顺序是 `Alt+R` → `Alt+\`` → `Ctrl+Alt+R` → `Alt+Shift+R`。
+
+实际生效的键通过 `active_hotkey` 命令暴露给前端，侧栏和设置页显示的是**真实那个键**，不能写死常量。
+
+**插件顺序有坑**：`tauri_plugin_global_shortcut` 必须挂在 `Builder` 链上，不能在 `setup` 里用 `app.handle().plugin()` 现挂然后立刻 `register`——那时插件还没初始化完，注册会静默失败。
 
 两处容易踩的细节：
 

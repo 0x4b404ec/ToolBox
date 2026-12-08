@@ -12,8 +12,26 @@
  * 该插件需要在 src-tauri 里同时声明，所以和托盘一起留到 M1.1。
  */
 
-/** 不要用 Alt+Space：被 Windows 系统窗口菜单占用，注册必然失败 */
+/** 默认值。Rust 侧注册成功后会通过 active_hotkey 命令返回真正生效的那个键。 */
 export const HOTKEY = 'Alt+R';
+
+/**
+ * 读取实际生效的全局快捷键。
+ *
+ * 候选链在 Rust 侧（Alt+R → Alt+` → Ctrl+Alt+R → Alt+Shift+R）：
+ * 第一个被别的程序占用时自动往后试，所以界面不能写死常量。
+ */
+export async function getActiveHotkey(): Promise<string> {
+  if (typeof window === 'undefined' || !('__TAURI_INTERNALS__' in window)) return HOTKEY;
+
+  try {
+    const { invoke } = await import('@tauri-apps/api/core');
+    const value = await invoke<string>('active_hotkey');
+    return value || HOTKEY;
+  } catch {
+    return HOTKEY;
+  }
+}
 
 export function bindSummonKeys(onSummon: () => void): () => void {
   // 同时比对 code 与 key：非 QWERTY 布局下 code 更准，

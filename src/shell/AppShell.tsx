@@ -1,7 +1,7 @@
 import { Minus, Sparkles, X } from 'lucide-react';
 import { Suspense, lazy, useEffect, useState, type CSSProperties, type LazyExoticComponent } from 'react';
 import { isDesktop } from '../services/desktop';
-import { HOTKEY, bindSummonKeys } from '../services/hotkey';
+import { HOTKEY, bindSummonKeys, getActiveHotkey } from '../services/hotkey';
 import { readJson, writeJson } from '../services/storage';
 import {
   WINDOW_GEOMETRY,
@@ -85,6 +85,7 @@ export function AppShell({ initialToolId }: AppShellProps) {
   const [mode, setMode] = useState<WindowMode>(initialToolId ? 'tool' : 'launcher');
   const [activeToolId, setActiveToolId] = useState<string | null>(initialToolId ?? null);
   const [recentIds, setRecentIds] = useState<string[]>(() => readJson<string[]>(RECENT_KEY, []));
+  const [hotkey, setHotkey] = useState(HOTKEY);
 
   const desktop = isDesktop();
   const activeTool = activeToolId ? findTool(activeToolId) : undefined;
@@ -92,6 +93,19 @@ export function AppShell({ initialToolId }: AppShellProps) {
   useEffect(() => {
     void applyWindowMode(mode);
   }, [mode]);
+
+  // Rust 侧按候选链注册，实际生效的键可能不是 Alt+R（被占用时会顺延）
+  useEffect(() => {
+    let disposed = false;
+
+    void getActiveHotkey().then((value) => {
+      if (!disposed) setHotkey(value);
+    });
+
+    return () => {
+      disposed = true;
+    };
+  }, []);
 
   // 托盘右键「设置」：Rust 侧 emit，前端切到设置页
   useEffect(() => {
@@ -103,6 +117,26 @@ export function AppShell({ initialToolId }: AppShellProps) {
     void (async () => {
       const { listen } = await import('@tauri-apps/api/event');
       const stop = await listen('tray:open-settings', () => setMode('settings'));
+      if (disposed) stop();
+      else unlisten = stop;
+    })();
+
+    return () => {
+      disposed = true;
+      unlisten?.();
+    };
+  }, []);
+
+  // 全局热键唤出：Rust 侧已把窗口显示并聚焦，这里把界面切回唤出面板
+  useEffect(() => {
+    if (!isDesktop()) return;
+
+    let unlisten: (() => void) | undefined;
+    let disposed = false;
+
+    void (async () => {
+      const { listen } = await import('@tauri-apps/api/event');
+      const stop = await listen('hotkey:summon', () => setMode('launcher'));
       if (disposed) stop();
       else unlisten = stop;
     })();
@@ -164,6 +198,7 @@ export function AppShell({ initialToolId }: AppShellProps) {
                   <Sidebar
                     mode={mode}
                     activeToolId={activeToolId}
+                    hotkey={hotkey}
                     onOpenTool={openTool}
                     onOpenLauncher={() => setMode('launcher')}
                     onOpenSettings={() => setMode('settings')}
@@ -171,7 +206,7 @@ export function AppShell({ initialToolId }: AppShellProps) {
 
                   <main className="shell__content">
                     {mode === 'settings' ? (
-                      <SettingsView hotkey={HOTKEY} desktop={desktop} onOpenTool={openTool} />
+                      <SettingsView hotkey={hotkey} desktop={desktop} onOpenTool={openTool} />
                     ) : ToolView && activeTool ? (
                       <Suspense fallback={<div className="shell__loading">正在加载…</div>}>
                         <ToolView toolId={activeTool.id} title={activeTool.title} />
