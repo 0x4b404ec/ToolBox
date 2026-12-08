@@ -135,6 +135,30 @@ export interface ToolModule {
 
 托盘图标取自 `app.default_window_icon()`（打包时嵌入的 icon.ico），没有单独维护第二份图标。
 
+## 更新
+
+**已实现：更新检查。** 构建时用 `vite define` 把版本号、git 短提交号、提交时间注入前端，设置页拿它和 GitHub 公开 API 的远端 HEAD 比较，得出四种关系：
+
+| relation | 含义 |
+| --- | --- |
+| `behind` | 远端有新提交 |
+| `ahead` | 本地有未推送的提交 |
+| `same` | 一致 |
+| `unknown` | 构建缺少提交信息（例如 CI 浅克隆没取到） |
+
+只比 sha 会误报——本地比远端新时 sha 也不同。所以按**提交时间**判断方向，构建号缺失时不做判断。数据源是公开 API，未登录限流 60 次/小时，只适合手动点「检查更新」。
+
+**未实现：自动更新（热更）。** Tauri 没有「热替换 JS」这种玩法，标准路径是下载新的安装包再重启：
+
+1. 接 `tauri-plugin-updater`（Rust + JS 两侧）
+2. `bundle.createUpdaterArtifacts: true`，构建时额外产出 `.nsis.zip` 和 `latest.json`
+3. `tauri signer generate` 生成密钥对：公钥写进 `tauri.conf.json` 的 `plugins.updater.pubkey`，私钥放 CI secret
+4. 应用侧 `check()` → `downloadAndInstall()` → 重启
+
+前两步随时可做；第三步需要一次性生成密钥并配进仓库 secret，第四步才有意义。现在 Release 还是 draft、没有 `latest.json`，所以界面只能提示「有新提交」，还走不到下载。
+
+真要「只换前端资源」的热替换，得自建 asset 协议从用户目录加载 dist，属于非受支持用法，且绕过了签名校验，风险大于收益。
+
 ## 桌面右键菜单
 
 桌面右键出现两项：「新建便签」和「打开甘特图」。

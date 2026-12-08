@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Button, Card, Toggle } from '../../design/primitives';
 import { readJson, writeJson } from '../../services/storage';
 import { ACCENT_OPTIONS, loadAccent, saveAccent, type AccentTheme } from '../../services/theme';
+import { checkForUpdates, formatBuildDate, type UpdateCheck } from '../../services/updates';
 import { ToolLayout } from '../../shell/ToolLayout';
 
 export interface SettingsViewProps {
@@ -37,6 +38,16 @@ export function SettingsView({ hotkey, desktop, onOpenTool }: SettingsViewProps)
   const pickAccent = (theme: AccentTheme) => {
     setAccent(theme);
     saveAccent(theme);
+  };
+
+  const [checking, setChecking] = useState(false);
+  const [updateInfo, setUpdateInfo] = useState<UpdateCheck | null>(null);
+
+  const handleCheck = async () => {
+    setChecking(true);
+    const result = await checkForUpdates();
+    setUpdateInfo(result);
+    setChecking(false);
   };
 
   const update = (patch: Partial<Prefs>) => {
@@ -128,12 +139,56 @@ export function SettingsView({ hotkey, desktop, onOpenTool }: SettingsViewProps)
       </Card>
 
       <Card className="settings__card">
-        <h2 className="settings__title">关于</h2>
+        <h2 className="settings__title">
+          <Info size={15} aria-hidden />
+          版本与更新
+        </h2>
 
         <div className="settings__row">
           <div>
-            <strong>ToolBox 0.1.0</strong>
-            <span>运行时：{desktop ? 'Tauri' : '浏览器预览'}</span>
+            <strong>ToolBox {__APP_VERSION__}</strong>
+            <span>
+              提交 {__GIT_COMMIT__} · 构建于 {formatBuildDate(__GIT_DATE__)}
+            </span>
+          </div>
+          <Button variant="secondary" size="sm" onClick={handleCheck} disabled={checking}>
+            {checking ? '检查中…' : '检查更新'}
+          </Button>
+        </div>
+
+        {updateInfo?.error ? <p className="settings__error">检查失败：{updateInfo.error}</p> : null}
+
+        {updateInfo && !updateInfo.error ? (
+          <div className="settings__update">
+            {updateInfo.relation === 'behind' && updateInfo.latestCommit ? (
+              <>
+                <p>
+                  <strong>有新提交</strong> {updateInfo.latestCommit.sha} · {updateInfo.latestCommit.message}
+                </p>
+                <span>提交时间 {formatBuildDate(updateInfo.latestCommit.date)}</span>
+              </>
+            ) : updateInfo.relation === 'ahead' ? (
+              <p>本地领先远端（{updateInfo.currentCommit} 未推送）</p>
+            ) : updateInfo.relation === 'same' ? (
+              <p>已是最新构建（{updateInfo.currentCommit}）</p>
+            ) : (
+              <p>无法比较：本地构建缺少提交信息</p>
+            )}
+
+            {updateInfo.latestRelease ? (
+              <span>
+                最新发布 {updateInfo.latestRelease.tag} · {formatBuildDate(updateInfo.latestRelease.publishedAt)}
+              </span>
+            ) : (
+              <span>还没有已发布的版本（CI 产物默认是草稿）</span>
+            )}
+          </div>
+        ) : null}
+
+        <div className="settings__row">
+          <div>
+            <strong>运行时</strong>
+            <span>{desktop ? 'Tauri 桌面壳' : '浏览器预览'}</span>
           </div>
           <Button variant="secondary" size="sm" onClick={() => onOpenTool('design-system')}>
             设计系统

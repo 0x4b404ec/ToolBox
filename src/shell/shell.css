@@ -474,6 +474,33 @@ html[data-shell='desktop'] .app__backdrop {
   box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--brand);
 }
 
+/* 更新检查结果 */
+.settings__update {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+}
+
+.settings__update p {
+  margin: 0;
+  color: var(--text-1);
+}
+
+.settings__update span {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.settings__error {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--danger-text);
+}
+
 /* ─────────────────────────── 窄窗口降级 ─────────────────────────── */
 
 @media (max-width: 740px) {
