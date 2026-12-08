@@ -1,0 +1,8 @@
+# 统一换行符，避免 Windows 下 CRLF 反复触发整文件 diff
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff2 binary

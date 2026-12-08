@@ -1,0 +1,36 @@
+# AGENTS.md
+
+> 项目专属规则。通用约定见全局 `~/.config/opencode/AGENTS.md`，此处不重复。
+
+## 概览
+
+Windows 桌面小工具集合。常驻托盘、热键唤出、单窗口承载多工具。
+当前只完成 M0（设计系统），未接入 `src-tauri`，因为本机没有 Rust 工具链。
+
+## 技术栈与版本约束
+
+| 项 | 版本 | 说明 |
+| --- | --- | --- |
+| React | 19.x | 不引入状态库，先用 `useState` + 路由级 props |
+| TypeScript | 5.9 | `strict` + `noUnusedLocals` 全开，禁止用 `any` 绕检查 |
+| Vite | 6.x | **不要升到 7/8**：本机 Node 为 20.10.0，Vite 7+ 要求 20.19+ |
+| @vitejs/plugin-react | 4.7.0 | 固定版本，5.x 要求 Node 20.19+ |
+| 样式 | 手写 CSS + CSS 变量 | 不用 Tailwind，理由见 `docs/design/app-shell.md` 决策记录 |
+| 图标 | lucide-react | 线宽统一 1.75，不混用其他图标集 |
+
+## 硬性约束
+
+1. **颜色、圆角、阴影、间距一律引用 `src/styles/tokens.css` 的变量。** 唯一例外是色板展示页里必须显示十六进制值的地方，需加注释说明。
+2. **高度只用 `primitives.css` 里的五个类**（raised-1 / raised-2 / inset / flat / list），不新增第六档。
+3. **列表项用 `tb-elev-list`，禁止 raised。** 原因见 `docs/design/ui-system.md` 红线 1。
+4. **`backdrop-filter` 同时只能存在一个实例。**
+5. **`src/tools/` 下不允许出现 `invoke()`**，跨进程调用只能走 `src/services/`。
+6. **`--text-3` 不承载正文**，只做提示与占位符。
+
+## 校验命令
+
+提交前至少跑 `npm run build`（内含 `tsc --noEmit`）。只改 CSS 也必须跑，因为构建会校验样式引用。
+
+## 文档
+
+入口 `docs/README.md`。改视觉先读 `docs/design/ui-system.md`，加工具或动窗口行为先读 `docs/design/app-shell.md`。行为、接口、目录结构变化必须同步回填，不留在对话里。

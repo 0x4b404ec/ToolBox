@@ -1,0 +1,90 @@
+/* ============================================================================
+   设计令牌 —— 全程序视觉的唯一来源
+   规则：组件里禁止出现字面色值 / 字面圆角 / 字面阴影，一律引用这里的变量。
+   改这一份文件就等于改全局视觉；改不动令牌说明该拆组件，而不是该绕开令牌。
+   ============================================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* ── 表面（越靠前景越亮，靠光而非边框分层） ── */
+  --bg: #eef1f6;
+  --surface: #f4f6fa;
+  --surface-2: #e9edf4;
+  --surface-3: #e2e7f0;
+
+  /* ── 文字 ──
+     text-3 对比度约 3.2:1，只允许承载提示/占位，不得承载正文；
+     这条不是风格偏好，是无障碍底线。 */
+  --text-1: #2c3038;
+  --text-2: #5b6270;
+  --text-3: #8a93a3;
+  --text-invert: #ffffff;
+
+  /* ── 新拟态的光 ──
+     新拟态只有两个光源：左上白、右下灰。所有高度都由这两支推导。 */
+  --shadow-hi: rgba(255, 255, 255, 0.95);
+  --shadow-lo: rgba(163, 177, 198, 0.55);
+  --shadow-lo-soft: rgba(163, 177, 198, 0.35);
+
+  /* ── 品牌渐变 ──
+     参考图色板写作 #9E6DDS，非法十六进制，按邻近色取 #9E6DD9。 */
+  --brand-1: #6c63ff;
+  --brand-2: #9e6dd9;
+  --brand-3: #a786fa;
+  --brand-4: #7d3cfc;
+  --brand-5: #c084fc;
+  --grad-brand: linear-gradient(135deg, #6c63ff 0%, #9e6dd9 48%, #c084fc 100%);
+  --grad-brand-soft: linear-gradient(135deg, rgba(108, 99, 255, 0.14), rgba(192, 132, 252, 0.14));
+  --grad-cool: linear-gradient(135deg, #4cc9f0 0%, #6c63ff 100%);
+
+  /* ── 语义色 ── */
+  --ok: #2fbf8f;
+  --warn: #f2a33c;
+  --danger: #ef5a6f;
+
+  /* ── 圆角 ── */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 24px;
+  --r-pill: 999px;
+
+  /* ── 间距（4 的倍数） ── */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+
+  /* ── 字阶 ── */
+  --fs-display: 52px;
+  --fs-h1: 32px;
+  --fs-h2: 22px;
+  --fs-h3: 16px;
+  --fs-body: 14px;
+  --fs-sm: 13px;
+  --fs-xs: 12px;
+  --fs-tiny: 11px;
+
+  --font-sans: 'Inter', 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system,
+    'PingFang SC', 'Microsoft YaHei', sans-serif;
+
+  /* ── 动效 ── */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur: 0.18s;
+
+  /* ── 层级 ── */
+  --z-sidebar: 10;
+  --z-overlay: 100;
+  --z-toast: 200;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur: 0.001s;
+  }
+}

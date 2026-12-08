@@ -1,0 +1,25 @@
+{
+  "name": "toolbox",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Windows 桌面小工具集合",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "lucide-react": "^1.89.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "4.7.0",
+    "typescript": "~5.9.3",
+    "vite": "^6.4.6"
+  }
+}

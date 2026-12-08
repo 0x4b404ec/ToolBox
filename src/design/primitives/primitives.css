@@ -1,0 +1,630 @@
+/* ============================================================================
+   设计原语样式
+   为什么集中在一个文件：新拟态的「光」只有一套，高度/阴影/圆角必须全局一致。
+   分散到十几个文件里必然出现 4px 与 8px 混用，视觉立刻变脏。
+   ============================================================================ */
+
+/* ────────────────────────── 高度（Elevation） ──────────────────────────
+   全程序只允许这四档 + 一个列表专用档。不要凭感觉再加第五档。 */
+.tb-elev-raised-1 {
+  box-shadow: 4px 4px 10px var(--shadow-lo), -4px -4px 10px var(--shadow-hi);
+}
+
+.tb-elev-raised-2 {
+  box-shadow: 8px 8px 22px var(--shadow-lo), -8px -8px 22px var(--shadow-hi);
+}
+
+.tb-elev-inset {
+  box-shadow: inset 3px 3px 7px var(--shadow-lo), inset -3px -3px 7px var(--shadow-hi);
+}
+
+.tb-elev-flat {
+  box-shadow: none;
+}
+
+/* 列表项专用档。
+   硬性红线：列表里禁止用 raised-1/2。30 行列表 = 60 层模糊阴影，
+   滚动时合成层数量爆炸，WebView2 上必掉帧。这条和 raised 视觉几乎无差。 */
+.tb-elev-list {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 2px 6px var(--shadow-lo-soft);
+}
+
+/* ────────────────────────────── Card ────────────────────────────── */
+.tb-card {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  padding: var(--s-6);
+  transition: box-shadow var(--dur) var(--ease);
+}
+
+.tb-card--bare {
+  padding: 0;
+}
+
+/* ────────────────────────────── Button ────────────────────────────── */
+.tb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  height: 44px;
+  padding: 0 var(--s-5);
+  border: 0;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  white-space: nowrap;
+  user-select: none;
+  transition:
+    box-shadow var(--dur) var(--ease),
+    transform var(--dur) var(--ease),
+    background var(--dur) var(--ease),
+    filter var(--dur) var(--ease);
+}
+
+.tb-btn--sm {
+  height: 34px;
+  padding: 0 var(--s-4);
+  border-radius: var(--r-xs);
+  font-size: var(--fs-sm);
+}
+
+.tb-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* 主按钮：渐变实心。整个界面里只要出现一个主按钮，不要并列两个。 */
+.tb-btn--primary {
+  color: var(--text-invert);
+  background: var(--grad-brand);
+  box-shadow: 0 6px 16px rgba(108, 99, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.tb-btn--primary:hover:not(:disabled) {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+.tb-btn--primary:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(108, 99, 255, 0.3), inset 0 2px 6px rgba(60, 40, 160, 0.25);
+}
+
+/* 次按钮：新拟态本体。按下 = raised → inset，这是这套风格唯一的「按下」语言。 */
+.tb-btn--secondary {
+  color: var(--text-1);
+  background: var(--surface);
+  box-shadow: 4px 4px 10px var(--shadow-lo), -4px -4px 10px var(--shadow-hi);
+}
+
+.tb-btn--secondary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 6px 6px 16px var(--shadow-lo), -6px -6px 16px var(--shadow-hi);
+}
+
+.tb-btn--secondary:active:not(:disabled) {
+  transform: none;
+  box-shadow: inset 3px 3px 7px var(--shadow-lo), inset -3px -3px 7px var(--shadow-hi);
+}
+
+/* 第三级：纯文字，用于「取消 / 查看全部」这类不抢焦点的动作 */
+.tb-btn--tertiary {
+  color: var(--text-2);
+  background: transparent;
+}
+
+.tb-btn--tertiary:hover:not(:disabled) {
+  color: var(--text-1);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.tb-btn--tertiary:active:not(:disabled) {
+  box-shadow: inset 2px 2px 6px var(--shadow-lo-soft), inset -2px -2px 6px var(--shadow-hi);
+}
+
+/* ────────────────────────────── IconButton ────────────────────────────── */
+.tb-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  color: var(--text-2);
+  background: var(--surface);
+  box-shadow: 3px 3px 8px var(--shadow-lo), -3px -3px 8px var(--shadow-hi);
+  transition:
+    color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+
+.tb-icon-btn--sm {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-xs);
+}
+
+.tb-icon-btn:hover:not(:disabled) {
+  color: var(--brand-1);
+  transform: translateY(-1px);
+}
+
+.tb-icon-btn:active:not(:disabled) {
+  transform: none;
+  box-shadow: inset 2px 2px 6px var(--shadow-lo), inset -2px -2px 6px var(--shadow-hi);
+}
+
+.tb-icon-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ────────────────────── 输入类（Input / Textarea / Select） ──────────────────────
+   统一做成凹陷容器：输入区在新拟态里必须是「压下去」的，
+   与按钮的凸起形成对照，用户才能靠明暗判断哪里可以输入。 */
+.tb-field {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 44px;
+  padding: 0 var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text-3);
+  transition: box-shadow var(--dur) var(--ease);
+  box-shadow: inset 3px 3px 7px var(--shadow-lo), inset -3px -3px 7px var(--shadow-hi);
+}
+
+/* 焦点不能只靠阴影（阴影做不出「当前在哪」），必须叠一圈品牌色 */
+.tb-field:focus-within {
+  box-shadow:
+    inset 3px 3px 7px var(--shadow-lo),
+    inset -3px -3px 7px var(--shadow-hi),
+    0 0 0 2px var(--brand-1);
+}
+
+.tb-field--invalid {
+  box-shadow:
+    inset 3px 3px 7px var(--shadow-lo),
+    inset -3px -3px 7px var(--shadow-hi),
+    0 0 0 2px var(--danger);
+}
+
+.tb-field--disabled {
+  opacity: 0.55;
+}
+
+.tb-field__input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: var(--fs-body);
+  color: var(--text-1);
+}
+
+.tb-field__input::placeholder {
+  color: var(--text-3);
+}
+
+.tb-field__input:disabled {
+  cursor: not-allowed;
+}
+
+.tb-select {
+  position: relative;
+  cursor: pointer;
+}
+
+.tb-select__native {
+  appearance: none;
+  cursor: pointer;
+  padding-right: var(--s-5);
+}
+
+.tb-select__chevron {
+  pointer-events: none;
+  color: var(--text-3);
+}
+
+.tb-textarea {
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  padding: var(--s-3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text-1);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  resize: vertical;
+  outline: 0;
+  transition: box-shadow var(--dur) var(--ease);
+  box-shadow: inset 3px 3px 7px var(--shadow-lo), inset -3px -3px 7px var(--shadow-hi);
+}
+
+.tb-textarea:focus-visible {
+  box-shadow:
+    inset 3px 3px 7px var(--shadow-lo),
+    inset -3px -3px 7px var(--shadow-hi),
+    0 0 0 2px var(--brand-1);
+  outline: none;
+}
+
+.tb-textarea--mono {
+  font-family: 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
+  font-size: var(--fs-sm);
+}
+
+/* ────────────────────────────── Toggle ────────────────────────────── */
+.tb-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--text-1);
+}
+
+.tb-toggle__track {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 26px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  box-shadow: inset 2px 2px 5px var(--shadow-lo), inset -2px -2px 5px var(--shadow-hi);
+}
+
+.tb-toggle__knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 2px 2px 5px var(--shadow-lo), -1px -1px 3px var(--shadow-hi);
+  transition: transform var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+
+.tb-toggle[aria-checked='true'] .tb-toggle__track {
+  background: var(--grad-brand);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 2px 8px rgba(108, 99, 255, 0.35);
+}
+
+.tb-toggle[aria-checked='true'] .tb-toggle__knob {
+  transform: translateX(20px);
+  background: #fff;
+}
+
+.tb-toggle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ────────────────────────── Checkbox / Radio ────────────────────────── */
+.tb-check,
+.tb-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  cursor: pointer;
+  color: var(--text-1);
+  user-select: none;
+}
+
+.tb-check:has(input:disabled),
+.tb-radio:has(input:disabled) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tb-check__box {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--r-xs);
+  background: var(--surface);
+  box-shadow: inset 2px 2px 4px var(--shadow-lo), inset -1px -1px 3px var(--shadow-hi);
+  transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+.tb-check__box > svg {
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.tb-check input:checked + .tb-check__box {
+  background: var(--grad-brand);
+  color: var(--text-invert);
+  box-shadow: 0 3px 8px rgba(108, 99, 255, 0.3);
+}
+
+.tb-check input:checked + .tb-check__box > svg {
+  opacity: 1;
+}
+
+.tb-check input:focus-visible + .tb-check__box,
+.tb-radio input:focus-visible + .tb-radio__dot {
+  outline: 2px solid var(--brand-1);
+  outline-offset: 2px;
+}
+
+.tb-radio__dot {
+  position: relative;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: inset 2px 2px 4px var(--shadow-lo), inset -1px -1px 3px var(--shadow-hi);
+  transition: box-shadow var(--dur) var(--ease);
+}
+
+.tb-radio__dot::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: var(--grad-brand);
+  transform: scale(0);
+  transition: transform var(--dur) var(--ease);
+}
+
+.tb-radio input:checked + .tb-radio__dot {
+  box-shadow: 0 3px 8px rgba(108, 99, 255, 0.3);
+}
+
+.tb-radio input:checked + .tb-radio__dot::after {
+  transform: scale(1);
+}
+
+/* ────────────────────────────── Tabs ────────────────────────────── */
+.tb-tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  box-shadow: inset 2px 2px 6px var(--shadow-lo), inset -2px -2px 6px var(--shadow-hi);
+}
+
+.tb-tabs__item {
+  height: 32px;
+  padding: 0 var(--s-4);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+.tb-tabs__item:hover {
+  color: var(--text-1);
+}
+
+.tb-tabs__item[aria-selected='true'] {
+  color: var(--text-1);
+  background: var(--surface);
+  box-shadow: 3px 3px 8px var(--shadow-lo), -3px -3px 8px var(--shadow-hi);
+}
+
+/* ────────────────────────────── Badge ────────────────────────────── */
+.tb-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--fs-tiny);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.tb-badge--brand {
+  background: var(--grad-brand-soft);
+  color: var(--brand-4);
+}
+
+.tb-badge--ok {
+  background: rgba(47, 191, 143, 0.16);
+  color: #1c8b66;
+}
+
+.tb-badge--danger {
+  background: rgba(239, 90, 111, 0.16);
+  color: #c2374c;
+}
+
+/* ────────────────────────────── StatCard ────────────────────────────── */
+.tb-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.tb-stat__head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.tb-stat__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-xs);
+  color: var(--brand-1);
+  background: var(--surface);
+  box-shadow: 2px 2px 6px var(--shadow-lo), -2px -2px 6px var(--shadow-hi);
+}
+
+.tb-stat__value {
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.tb-stat__delta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.tb-stat__delta--up {
+  color: var(--ok);
+}
+
+.tb-stat__delta--down {
+  color: var(--danger);
+}
+
+.tb-stat__foot {
+  margin-top: auto;
+}
+
+/* ────────────────────────────── EmptyState ────────────────────────────── */
+.tb-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+  padding: var(--s-10) var(--s-6);
+  text-align: center;
+}
+
+.tb-empty__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: var(--s-2);
+  border-radius: var(--r-md);
+  color: var(--brand-3);
+  background: var(--surface);
+  box-shadow: 4px 4px 10px var(--shadow-lo), -4px -4px 10px var(--shadow-hi);
+}
+
+.tb-empty__title {
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.tb-empty__desc {
+  max-width: 34ch;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+/* ────────────────────────────── Modal ──────────────────────────────
+   全程序唯一允许使用 backdrop-filter 的地方之一（另一个是命令面板）。
+   同时存在两个以上模糊层会明显掉帧，见 docs/design/ui-system.md。 */
+.tb-modal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  place-items: center;
+  padding: var(--s-6);
+  overflow: auto;
+  background: rgba(226, 231, 240, 0.55);
+  backdrop-filter: blur(10px);
+  animation: tb-fade var(--dur) var(--ease);
+}
+
+.tb-modal__panel {
+  width: min(520px, 100%);
+  max-height: calc(100vh - var(--s-10) * 2);
+  overflow: auto;
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  box-shadow: 8px 8px 22px var(--shadow-lo), -8px -8px 22px var(--shadow-hi);
+  animation: tb-pop var(--dur) var(--ease);
+}
+
+.tb-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding: var(--s-5) var(--s-6);
+  border-bottom: 1px solid rgba(163, 177, 198, 0.25);
+}
+
+.tb-modal__title {
+  font-size: var(--fs-h3);
+  font-weight: 600;
+}
+
+.tb-modal__body {
+  padding: var(--s-6);
+}
+
+.tb-modal__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-3);
+  padding: 0 var(--s-6) var(--s-6);
+}
+
+@keyframes tb-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes tb-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
+/* ────────────────────────────── 布局辅助 ────────────────────────────── */
+.tb-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.tb-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.tb-divider {
+  height: 1px;
+  border: 0;
+  margin: var(--s-4) 0;
+  background: linear-gradient(90deg, transparent, rgba(163, 177, 198, 0.45), transparent);
+}
