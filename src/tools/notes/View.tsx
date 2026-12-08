@@ -5,7 +5,7 @@ import { focusFloatingWindow } from '../../services/floatingWindow';
 import { ToolLayout } from '../../shell/ToolLayout';
 import { formatUpdated, notePreview, noteTitle } from './format';
 import {
-  createNote,
+  createFloatingNote,
   getSnapshot,
   removeNote,
   setFloating,
@@ -23,7 +23,6 @@ export default function NotesView() {
 
   const editorRef = useRef<HTMLTextAreaElement>(null);
   const focusPending = useRef(false);
-  const [focusTick, setFocusTick] = useState(0);
 
   const selected = notes.find((note) => note.id === selectedId) ?? null;
   const deleteNote = deleteTarget ? (notes.find((note) => note.id === deleteTarget) ?? null) : null;
@@ -32,8 +31,7 @@ export default function NotesView() {
     if (!focusPending.current) return;
     focusPending.current = false;
     editorRef.current?.focus();
-    // focusTick 是为了「复用已有空白便签」这种 selectedId 没变化的情况也能重新聚焦
-  }, [selectedId, focusTick]);
+  }, [selectedId]);
 
   const visible = useMemo(() => {
     const keyword = query.trim().toLowerCase();
@@ -49,10 +47,10 @@ export default function NotesView() {
   };
 
   const handleCreate = () => {
-    const id = createNote();
+    // 主界面的新建与浮窗加号一致：不判断空白、不复用，直接建一张并浮到桌面
+    const id = createFloatingNote(null);
     selectNote(id);
     focusPending.current = true;
-    setFocusTick((tick) => tick + 1);
   };
 
   const confirmDelete = () => {

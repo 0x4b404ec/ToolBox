@@ -210,38 +210,15 @@ export function getSnapshot(): Note[] {
   return state;
 }
 
-/** 返回新便签 id；已存在空白便签时复用它，避免连点堆出一串空壳 */
-export function createNote(): string {
-  const blank = state.find((note) => note.body.trim() === '');
-  if (blank) return blank.id;
-
-  const now = Date.now();
-  const note: Note = {
-    id: createId(),
-    body: '',
-    pinned: false,
-    floating: false,
-    alwaysOnTop: true,
-    opacity: 1,
-    color: null,
-    collapsed: false,
-    bounds: null,
-    createdAt: now,
-    updatedAt: now,
-  };
-
-  commit([note, ...state]);
-  return note.id;
-}
-
 /** 新建浮窗便签时与源窗口的错位，模仿原生便笺的层叠 */
 const CASCADE_OFFSET = 28;
 
 /**
- * 从一张已浮起的便签直接新建下一张。
+ * 新建一张便签并立即浮到桌面。
  *
- * 与 createNote() 的差别是**不复用空白便签**：浮窗上的加号对齐 Windows 原生便笺，
- * 用户点它就是要一张新的；复用会让「当前便签还是空白」时看起来毫无反应。
+ * 主界面「新建」与浮窗加号共用：都不判断是否空白、不复用已有便签——
+ * 连点就是要多张，复用会让用户觉得「点了没反应」。
+ * origin 非空时从该窗口右下错开 28px（浮窗加号），null 时交给系统定位（主界面）。
  *
  * 时序不能反：新窗口挂载时会从 localStorage 初始化 store，
  * 所以必须先 flush() 再 showFloatingWindow()，否则它可能读到旧数据并显示「已被删除」。
