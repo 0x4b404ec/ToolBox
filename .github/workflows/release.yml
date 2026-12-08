@@ -56,7 +56,7 @@ jobs:
             Windows 安装包（NSIS），双击安装即可。
 
             本版本为自动构建产物。安装包未做代码签名，首次运行时 Windows SmartScreen 可能提示「已保护你的电脑」，选择「更多信息 → 仍要运行」即可。
-          # 先出 draft，人工装一次确认无误再点 Publish
-          releaseDraft: true
+          # 直接发布正式版：构建成功即对所有人可见
+          releaseDraft: false
           prerelease: false
           args: --bundles nsis

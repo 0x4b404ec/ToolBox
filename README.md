@@ -44,12 +44,12 @@ git tag v0.2.0
 git push origin main --tags
 ```
 
-工作流 `.github/workflows/release.yml` 会依次：把 tag 号（去掉 `v`）写进 `src-tauri/tauri.conf.json` 的 `version` → `npm ci` → `tauri build --bundles nsis` → 创建 **draft** Release 并附上安装包。
+工作流 `.github/workflows/release.yml` 会依次：把 tag 号（去掉 `v`）写进 `src-tauri/tauri.conf.json` 的 `version` → `npm ci` → `tauri build --bundles nsis` → **直接创建正式 Release** 并附上安装包。
 
 两点约定：
 
 - **tag 号必须与语义化版本一致**（`v0.2.0` → `0.2.0`）。版本号只有 tag 一个来源，不手动改 `tauri.conf.json`，免得安装包版本和 tag 对不上。
-- **draft 是刻意的**：CI 产物先人工装一次，确认能启动再点 Publish。
+- **构建成功即公开**。之前是 draft + 人工确认，现在改成直接发布——代价是如果 CI 出来的包装不上，所有人都会先看到。所以打 tag 之前本地至少跑一次 `npm run build:exe` 并启动确认。
 
 首次安装可能出现 SmartScreen 警告——安装包没有代码签名，这是预期行为。
 
