@@ -1,17 +1,20 @@
 <#
 .SYNOPSIS
-  Registers a "new note" item in the Windows desktop context menu.
+  Registers ToolBox entries in the Windows desktop context menu.
 
 .DESCRIPTION
-  Uses a HKCU shell verb instead of a COM shell extension.
-  A COM extension needs a registered DLL and must be unregistered on every upgrade;
-  a verb is one registry key, current-user only, no admin rights needed.
+  Registers two shell verbs under HKCU (current user, no admin rights):
+    - new note   -> ToolBox.exe --new-note
+    - open gantt -> ToolBox.exe --gantt
 
-  Trade-off: the item shows up as a top-level menu entry. Merging it into the
-  built-in "New" submenu requires an IShellExtInit/IContextMenu handler, which is
-  exactly the COM path we are avoiding.
+  A verb is one registry key; a COM shell extension would need a registered DLL
+  that must be unregistered on every upgrade. The trade-off is that both entries
+  sit at the top level instead of inside the built-in "New" submenu, which would
+  require IShellExtInit (the COM path we are avoiding).
 
-  Key: HKCU\Software\Classes\DesktopBackground\Shell\ToolBoxNewNote
+  Keys:
+    HKCU\Software\Classes\DesktopBackground\Shell\ToolBoxNewNote
+    HKCU\Software\Classes\DesktopBackground\Shell\ToolBoxGantt
   Remove with uninstall-desktop-menu.ps1.
 
   NOTE: this file is deliberately pure ASCII. Windows PowerShell 5.1 reads
@@ -36,22 +39,33 @@ if (-not (Test-Path -LiteralPath $ExePath)) {
 }
 
 $resolvedExe = (Resolve-Path -LiteralPath $ExePath).Path
-$keyPath = 'HKCU:\Software\Classes\DesktopBackground\Shell\ToolBoxNewNote'
+$root = 'HKCU:\Software\Classes\DesktopBackground\Shell'
 
-# Menu label "new note" (xin jian bian qian), written as code points so this
-# script stays ASCII and behaves the same in PowerShell 5.1 and 7.
-$menuLabel = -join [char[]](0x65B0, 0x5EFA, 0x4FBF, 0x7B7E)
+# Menu labels are written as code points so this script stays ASCII.
+#   0x65B0 0x5EFA 0x4FBF 0x7B7E = "new note"
+#   0x6253 0x5F00 0x7518 0x7279 0x56FE = "open gantt"
+$newNoteLabel = -join [char[]](0x65B0, 0x5EFA, 0x4FBF, 0x7B7E)
+$ganttLabel = -join [char[]](0x6253, 0x5F00, 0x7518, 0x7279, 0x56FE)
 
-New-Item -Path $keyPath -Force | Out-Null
-New-Item -Path (Join-Path $keyPath 'command') -Force | Out-Null
+$entries = @(
+    @{ Key = 'ToolBoxNewNote'; Label = $newNoteLabel; Arg = '--new-note' },
+    @{ Key = 'ToolBoxGantt'; Label = $ganttLabel; Arg = '--gantt' }
+)
 
-Set-ItemProperty -Path $keyPath -Name '(Default)' -Value $menuLabel
-Set-ItemProperty -Path $keyPath -Name 'Icon' -Value $resolvedExe
-# Near the top: a create action should not be buried at the bottom of the menu.
-Set-ItemProperty -Path $keyPath -Name 'Position' -Value 'Top'
+foreach ($entry in $entries) {
+    $keyPath = Join-Path $root $entry.Key
+    $commandPath = Join-Path $keyPath 'command'
 
-# Quotes are required: an unquoted path containing spaces breaks the launch.
-Set-ItemProperty -Path (Join-Path $keyPath 'command') -Name '(Default)' -Value "`"$resolvedExe`" --new-note"
+    New-Item -Path $keyPath -Force | Out-Null
+    New-Item -Path $commandPath -Force | Out-Null
 
-Write-Host "Registered desktop context menu: $keyPath"
-Write-Host "Target: $resolvedExe --new-note"
+    Set-ItemProperty -Path $keyPath -Name '(Default)' -Value $entry.Label
+    Set-ItemProperty -Path $keyPath -Name 'Icon' -Value $resolvedExe
+    # Near the top: create/open actions should not be buried at the bottom.
+    Set-ItemProperty -Path $keyPath -Name 'Position' -Value 'Top'
+
+    # Quotes are required: an unquoted path containing spaces breaks the launch.
+    Set-ItemProperty -Path $commandPath -Name '(Default)' -Value "`"$resolvedExe`" $($entry.Arg)"
+
+    Write-Host "Registered: $keyPath -> $resolvedExe $($entry.Arg)"
+}

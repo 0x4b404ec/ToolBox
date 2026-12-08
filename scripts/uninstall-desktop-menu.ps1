@@ -1,11 +1,11 @@
 <#
 .SYNOPSIS
-  Removes the "new note" item from the Windows desktop context menu.
+  Removes ToolBox entries from the Windows desktop context menu.
 
 .DESCRIPTION
-  Deletes the HKCU key written by install-desktop-menu.ps1.
-  Run this on uninstall or upgrade, otherwise a menu entry pointing at a missing
-  executable stays behind.
+  Deletes the HKCU keys written by install-desktop-menu.ps1.
+  Run this on uninstall or upgrade, otherwise menu entries pointing at a missing
+  executable stay behind.
 
   NOTE: pure ASCII on purpose, see install-desktop-menu.ps1.
 #>
@@ -14,12 +14,17 @@ param()
 
 $ErrorActionPreference = 'Stop'
 
-$keyPath = 'HKCU:\Software\Classes\DesktopBackground\Shell\ToolBoxNewNote'
+$root = 'HKCU:\Software\Classes\DesktopBackground\Shell'
+$keys = @('ToolBoxNewNote', 'ToolBoxGantt')
 
-if (Test-Path -LiteralPath $keyPath) {
-    Remove-Item -LiteralPath $keyPath -Recurse -Force
-    Write-Host "Removed desktop context menu: $keyPath"
-}
-else {
-    Write-Host 'Not registered, nothing to remove.'
+foreach ($name in $keys) {
+    $keyPath = Join-Path $root $name
+
+    if (Test-Path -LiteralPath $keyPath) {
+        Remove-Item -LiteralPath $keyPath -Recurse -Force
+        Write-Host "Removed: $keyPath"
+    }
+    else {
+        Write-Host "Not registered: $keyPath"
+    }
 }
