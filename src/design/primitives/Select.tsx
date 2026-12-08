@@ -45,7 +45,7 @@ export function Select({
 
   return (
     <UiSelect value={value} defaultValue={defaultValue} onValueChange={onValueChange} disabled={disabled}>
-      <SelectTrigger className={cn('w-full', className)} aria-label={ariaLabel}>
+      <SelectTrigger className={cn('h-10 w-full rounded-full px-4', className)} aria-label={ariaLabel}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>

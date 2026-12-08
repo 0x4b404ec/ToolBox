@@ -9,5 +9,5 @@ export interface TextareaProps extends ComponentPropsWithRef<'textarea'> {
 
 /** 适配层：组件本体是 shadcn 的 Textarea，只多一个等宽字体开关。 */
 export function Textarea({ mono = false, className, ...rest }: TextareaProps) {
-  return <UiTextarea className={cn(mono && 'font-mono text-sm', className)} {...rest} />;
+  return <UiTextarea className={cn('rounded-2xl px-4 py-3', mono && 'font-mono text-sm', className)} {...rest} />;
 }

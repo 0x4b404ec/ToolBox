@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes } from 'react';
 import { Button as UiButton } from '@/components/ui/button';
+import { cn } from '../cn';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'tertiary';
 export type ButtonSize = 'sm' | 'md';
@@ -18,7 +19,7 @@ const VARIANT = {
 
 /**
  * 适配层：对外保持我们原有的 API（primary/secondary/tertiary），
- * 内部用 shadcn 的 Button。这样所有调用点不用改。
+ * 内部用 shadcn 的 Button。形状按设计稿统一成胶囊形。
  */
 export function Button({ variant = 'secondary', size = 'md', className, type = 'button', ...rest }: ButtonProps) {
   return (
@@ -26,7 +27,11 @@ export function Button({ variant = 'secondary', size = 'md', className, type = '
       type={type}
       variant={VARIANT[variant]}
       size={size === 'sm' ? 'sm' : 'default'}
-      className={className}
+      className={cn(
+        'rounded-full',
+        size === 'md' ? 'h-10 px-5' : 'h-8 px-4',
+        className,
+      )}
       {...rest}
     />
   );

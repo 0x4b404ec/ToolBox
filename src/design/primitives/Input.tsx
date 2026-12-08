@@ -12,14 +12,16 @@ export interface InputProps extends ComponentPropsWithRef<'input'> {
 
 /**
  * 适配层：组件本体是 shadcn 的 Input。
- * 有插槽时套一层 relative 容器做绝对定位，`className` 落在外层，
- * 这样工具页里按宽度/高度设置的类仍然作用在「整个输入框」上。
+ * 设计稿是胶囊形输入框：圆角拉满、高度 40、左右内边距加大；
+ * 聚焦时由 shadcn 的 ring 提供柔和描边，不额外改色。
  */
+const FIELD_CLASS = 'h-10 rounded-full px-4';
+
 export function Input({ leading, trailing, invalid = false, className, ...rest }: InputProps) {
   const field = (
     <UiInput
       aria-invalid={invalid || undefined}
-      className={cn(leading && 'pl-9', trailing && 'pr-9', !leading && !trailing && className)}
+      className={cn(FIELD_CLASS, leading && 'pl-10', trailing && 'pr-10', !leading && !trailing && className)}
       {...rest}
     />
   );
@@ -29,13 +31,13 @@ export function Input({ leading, trailing, invalid = false, className, ...rest }
   return (
     <div className={cn('relative', className)}>
       {leading ? (
-        <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground [&_svg]:size-4">
+        <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted-foreground [&_svg]:size-4">
           {leading}
         </span>
       ) : null}
       {field}
       {trailing ? (
-        <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground [&_svg]:size-4">
+        <span className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-muted-foreground [&_svg]:size-4">
           {trailing}
         </span>
       ) : null}

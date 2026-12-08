@@ -52,9 +52,10 @@ svg {
   display: block;
 }
 
-/* 焦点环：2px 纯黑 + 1px 间距。极简风格里不用彩色焦点环，
-   因为它会和强调色的使用抢注意力。 */
-:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+/* 焦点环：只给没有自带焦点样式的原生元素兜底。
+   shadcn 组件都带 data-slot，它们的 focus-visible ring 更贴合设计稿，
+   如果这里再画一圈黑色 outline，会在胶囊输入框外面套一个方角黑框。 */
+:where(a, button, input, textarea, select, [tabindex]):not([data-slot]):focus-visible {
   outline: 2px solid var(--text-1);
   outline-offset: 1px;
 }

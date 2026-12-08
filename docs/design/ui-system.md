@@ -29,12 +29,17 @@
 
 ## 与 shadcn 默认值的差异
 
-只有两处刻意覆盖：
+三处刻意覆盖：
 
+- **按钮与输入框是胶囊形**：`rounded-full`，输入框高度 40，按钮 40/32。这是设计稿的形态，shadcn 默认是 `rounded-md`
+- **图标按钮**用 `variant="outline"` + `rounded-2xl`（带描边的圆角方块，不是透明按钮）
 - `[data-slot='dialog-content']` 去掉 `shadow-lg`（纯平）
-- 遮罩保持 shadcn 的 `bg-black/50`
 
-其余（按钮高度、输入框描边、focus ring、卡片圆角）全部保持 shadcn 原样。
+其余（描边色、focus ring、hover 行为、卡片圆角）全部保持 shadcn 原样。
+
+## 焦点样式
+
+shadcn 组件自带 `focus-visible:ring`，所以 `base.css` 的全局黑描边只兜底**没有 data-slot 的原生元素**。否则胶囊输入框外面会套一个方角黑框，和设计稿的柔和环冲突。
 
 ## 全部原语都是 shadcn
 
