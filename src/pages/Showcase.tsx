@@ -657,3 +657,6 @@ export function Showcase() {
     </div>
   );
 }
+
+/** registry 通过懒加载引入，需要默认导出 */
+export default Showcase;

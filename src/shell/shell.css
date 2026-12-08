@@ -1,0 +1,447 @@
+/* ============================================================================
+   外壳样式：窗口三态、标题栏、侧栏、唤出面板
+   几何来源是 services/windowControl.ts 的 WINDOW_GEOMETRY，两处必须一致。
+   ============================================================================ */
+
+/* ─────────────────────────── 舞台 ───────────────────────────
+   stage 的宽高就是真实窗口尺寸。桌面端窗口被设成同样大小，
+   外层 20px padding 留出来专门承载 CSS 阴影——系统窗口本身没有阴影，
+   不留这圈，raised-2 的投影会被窗口边界切平。 */
+
+.app {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+}
+
+/* 只在浏览器预览时出现，桌面端窗口正好是 stage 尺寸，这层看不见 */
+.app__backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(206, 214, 227, 0.5);
+}
+
+.app__stage {
+  position: relative;
+  width: var(--stage-w);
+  height: var(--stage-h);
+}
+
+.frame {
+  height: 100%;
+  padding: 20px;
+}
+
+.frame__surface {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--surface);
+  box-shadow: 8px 8px 22px var(--shadow-lo), -8px -8px 22px var(--shadow-hi);
+}
+
+/* 桌面端：窗口本身透明，body 不能画背景，否则圆角外面会露出矩形底色 */
+html[data-shell='desktop'] body {
+  background: none;
+}
+
+html[data-shell='desktop'] .app__backdrop {
+  display: none;
+}
+
+/* ─────────────────────────── 唤出面板 ─────────────────────────── */
+
+.launcher {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  padding: 0 14px 14px;
+}
+
+.launcher__drag {
+  flex: none;
+  height: 14px;
+}
+
+.launcher__search {
+  flex: none;
+  height: 52px;
+  padding: 0 var(--s-4);
+  border-radius: var(--r-md);
+}
+
+.launcher__search .tb-field__input {
+  font-size: 15px;
+}
+
+.launcher__hint {
+  padding: var(--s-2) var(--s-2) var(--s-3);
+  font-size: var(--fs-tiny);
+  color: var(--text-3);
+}
+
+.launcher__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.launcher__item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+/* 同一时刻只有一项是凸起的，列表本身不铺阴影 */
+.launcher__item[aria-selected='true'] {
+  background: var(--surface);
+  box-shadow: 3px 3px 8px var(--shadow-lo), -3px -3px 8px var(--shadow-hi);
+}
+
+.launcher__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-xs);
+  color: var(--brand-1);
+  background: var(--surface-2);
+}
+
+.launcher__item[aria-selected='true'] .launcher__icon {
+  background: var(--grad-brand-soft);
+}
+
+.launcher__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.launcher__text strong {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.launcher__text small {
+  font-size: var(--fs-tiny);
+  color: var(--text-3);
+}
+
+.launcher__tag {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text-3);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.launcher__empty {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  padding: var(--s-6);
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+/* ─────────────────────────── 标题栏 ─────────────────────────── */
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+.titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  height: 40px;
+  padding: 0 8px 0 16px;
+}
+
+.titlebar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.titlebar__mark {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  color: var(--text-invert);
+  background: var(--grad-brand);
+}
+
+.titlebar__badge {
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  background: rgba(242, 163, 60, 0.16);
+  color: #9a5f14;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.titlebar__actions {
+  display: flex;
+  gap: 2px;
+}
+
+.win-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--text-3);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.win-btn:hover {
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--text-1);
+}
+
+.win-btn--close:hover {
+  background: rgba(239, 90, 111, 0.14);
+  color: var(--danger);
+}
+
+/* ─────────────────────────── 侧栏 ─────────────────────────── */
+
+.shell__body {
+  display: grid;
+  grid-template-columns: 208px minmax(0, 1fr);
+  gap: var(--s-3);
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--s-3) var(--s-3);
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--s-2);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  box-shadow: inset 2px 2px 6px var(--shadow-lo), inset -2px -2px 6px var(--shadow-hi);
+}
+
+.sidebar__scroll {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.sidebar__group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.sidebar__label {
+  padding: var(--s-2) var(--s-3) 2px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.sidebar__item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  height: 34px;
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-align: left;
+  transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.sidebar__item:hover {
+  color: var(--text-1);
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.sidebar__item[aria-current='page'] {
+  color: var(--brand-1);
+  background: var(--surface);
+  box-shadow: 3px 3px 8px var(--shadow-lo), -3px -3px 8px var(--shadow-hi);
+}
+
+.sidebar__name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar__dot {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--warn);
+  opacity: 0.75;
+}
+
+.sidebar__kbd {
+  flex: none;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text-3);
+  font-family: inherit;
+  font-size: 10px;
+  box-shadow: 0 1px 2px var(--shadow-lo-soft);
+}
+
+.sidebar__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: auto;
+  padding-top: var(--s-2);
+}
+
+/* ─────────────────────────── 内容区 ─────────────────────────── */
+
+.shell__content {
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.shell__loading {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+
+/* ─────────────────────────── 设置页 ─────────────────────────── */
+
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding: var(--s-5) var(--s-5) var(--s-6);
+  max-width: 640px;
+}
+
+.settings__head h1 {
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.settings__head p {
+  margin-top: var(--s-1);
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.settings__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding: var(--s-5);
+}
+
+.settings__title {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.settings__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+
+.settings__row strong {
+  display: block;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.settings__row span {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.settings__kbd {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  box-shadow: inset 2px 2px 4px var(--shadow-lo), inset -1px -1px 3px var(--shadow-hi);
+}
+
+/* ─────────────────────────── 窄窗口降级 ─────────────────────────── */
+
+@media (max-width: 740px) {
+  .shell__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    display: none;
+  }
+}

@@ -65,14 +65,21 @@ export interface ToolModule {
 
 ```
 src/
-  shell/            窗口状态机、外壳、标题栏、侧栏、命令面板、registry
-  design/           tokens.css、primitives/、cn.ts
-  tools/<tool-id>/  每个工具一个目录：index.ts（元数据）+ View.tsx
-  services/         唯一允许调 invoke() 的地方
-    ipc.ts          Tauri 命令封装
-    window.ts       三态切换、显示隐藏
-    hotkey.ts       全局热键注册与冲突检测
-    storage.ts      设置与工具数据持久化
+  shell/            外壳与状态机
+    AppShell.tsx    三态切换、Esc/热键、懒加载缓存、标题栏
+    Launcher.tsx    唤出面板（同时是命令面板）
+    Sidebar.tsx     分类导航 + 搜索/设置入口
+    registry.ts     工具注册表，驱动侧栏/搜索/渲染三处
+    shell.css       外壳样式
+  design/           primitives/（14 个原语）、cn.ts
+  tools/<tool-id>/  每个工具一个目录，默认导出接收 ToolProps
+    wip/            占位视图，所有 status: 'wip' 的工具共用
+    settings/       设置页
+  services/         唯一允许接触桌面能力的地方
+    desktop.ts      运行时判定（isDesktop）
+    windowControl.ts 窗口几何、最小化、隐藏到托盘
+    hotkey.ts       唤出快捷键
+    storage.ts      键值持久化（当前 localStorage）
 src-tauri/          托盘、单实例、窗口配置、少量 Rust 命令
 ```
 
@@ -95,10 +102,19 @@ src-tauri/          托盘、单实例、窗口配置、少量 Rust 命令
 | 阶段 | 内容 | 状态 |
 | --- | --- | --- |
 | M0 | 令牌 + 14 个原语 + 验收页 | 已完成 |
-| M1 | 三态窗口、托盘、热键、命令面板、`src-tauri` 落地 | 未开始，等 Rust 工具链 |
-| M2 | 注册表 + 三个骨架工具 | 未开始 |
+| **M1a** | 三态窗口状态机、唤出面板、命令面板、侧栏、工具注册表、设置页 | **已完成**（浏览器内验证，桌面运行时未验证） |
+| M1b | 托盘、全局热键、`src-tauri` 落地、NSIS 前置配置 | 未开始，等 Rust 工具链 |
+| M2 | 三个骨架工具：JSON 格式化、剪贴板历史、番茄钟 | 未开始 |
 | M3 | 设置持久化、单实例、自动更新、开机自启 + 纯前端工具批量接入 | 未开始 |
 | M4 | 系统级工具、NSIS 打包、高 DPI 实测 | 未开始 |
+
+### M1a 实际行为
+
+已经在浏览器里逐条走通：热键唤出 → 输入过滤 → ↑↓ 选择 → ⏎ 打开工具 → Esc 回唤出面板 → Ctrl+K 任意位置唤出 → 侧栏切换工具 / 进设置 → 最近使用置顶。窗口返回 `900×660` 与 `640×420` 两档几何。
+
+未验证部分：`applyWindowMode` 里的 Tauri 调用、最小化与隐藏到托盘、`data-tauri-drag-region` 拖动。这些只能在 `npm run tauri dev` 里验，本机缺 Rust。代码路径已按官方 API 写好并类型检查通过，但**不能声称已验证**。
+
+浏览器预览与桌面端的差异用标题栏的「浏览器预览」徽标显式标出，避免误以为热键和窗口控制真的生效了。
 
 ## 技术决策记录
 
@@ -111,6 +127,10 @@ src-tauri/          托盘、单实例、窗口配置、少量 Rust 命令
 **为什么 Node 停在 20.10 配 Vite 6**：本机 Node 是 20.10.0，Vite 8 要求 20.19+。升级 Node 是系统级改动，没有授权前不动。`@vitejs/plugin-react` 因此固定在 4.7.0（支持 Node 14+），而不是 5.x（要求 20.19+）。
 
 **为什么 M0 不引 `src-tauri`**：本机没有 Rust 与 MSVC 工具链。前端可以独立跑 dev server 完成全部视觉验收，先做不阻塞的部分，等工具链就位再一次性接壳。
+
+**为什么没装 react-router**：整套界面只有一个窗口、三种模式、一个当前工具，URL 里没有信息可编码，深链和前进后退在桌面程序里也没有用户预期。用一个 `mode` 状态 + `activeToolId` 就够了；引入路由反而要想清楚 hash 还是 memory history，以及窗口隐藏时 URL 该不该保留。等出现「工具内部还有多级页面」的诉求时再加。
+
+**为什么快捷键同时比对 `code` 与 `key`**：只按物理键码 `event.code` 判断在 QWERTY 上最准，但远程桌面、部分输入法层和自动化环境不会填 `code`（实测为空字符串），会导致快捷键静默失效。两个都认，代价只有一行。
 
 ## 待办前置条件
 

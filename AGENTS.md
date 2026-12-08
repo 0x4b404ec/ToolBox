@@ -26,6 +26,8 @@ Windows 桌面小工具集合。常驻托盘、热键唤出、单窗口承载多
 4. **`backdrop-filter` 同时只能存在一个实例。**
 5. **`src/tools/` 下不允许出现 `invoke()`**，跨进程调用只能走 `src/services/`。
 6. **`--text-3` 不承载正文**，只做提示与占位符。
+7. **桌面能力必须经 `src/services/` 且先用 `isDesktop()` 门禁。** 直接在组件里 `import('@tauri-apps/api/...')` 执行，会让浏览器预览整页崩掉。
+8. **工具的懒加载组件必须按 id 缓存**（见 `AppShell.tsx` 的 `lazyCache`）。在 render 里直接调 `lazy()` 会导致每次重渲染都重挂载工具视图。
 
 ## 校验命令
 

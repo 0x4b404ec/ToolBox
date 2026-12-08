@@ -622,6 +622,14 @@
   gap: var(--s-3);
 }
 
+/* 把子内容在可用空间内居中。用于整块空态、加载失败等占满内容区的场景 */
+.tb-fill-center {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: var(--s-6);
+}
+
 .tb-divider {
   height: 1px;
   border: 0;
