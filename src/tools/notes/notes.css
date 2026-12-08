@@ -14,10 +14,9 @@
   gap: var(--s-2);
   min-height: 0;
   padding: var(--s-3);
-  /* 和外壳侧栏同一套语言：凹形容器承载可选项，选中项凸起。
-     如果容器和选中项同为 --surface，选中态会完全消失。 */
+  /* 次级容器：浅灰底 + 描边 */
   background: var(--surface-2);
-  box-shadow: inset 2px 2px 6px var(--shadow-lo), inset -2px -2px 6px var(--shadow-hi);
+  border: 1px solid var(--border);
 }
 
 .notes__search {
@@ -52,12 +51,11 @@
 }
 
 .note-item:hover {
-  background: rgba(255, 255, 255, 0.6);
+  background: var(--surface-hover);
 }
 
 .note-item[aria-current='true'] {
-  background: var(--surface);
-  box-shadow: 3px 3px 8px var(--shadow-lo), -3px -3px 8px var(--shadow-hi);
+  background: var(--accent-soft);
 }
 
 .note-item__top {
@@ -70,7 +68,7 @@
 .note-item__pin {
   display: inline-flex;
   flex: none;
-  color: var(--brand-1);
+  color: var(--text-2);
 }
 
 .note-item__title {
@@ -192,7 +190,7 @@
 
 /* 卡片内不再画整块凹陷背景，但焦点必须仍然可见 */
 .note-window__body:focus-visible {
-  box-shadow: inset 0 0 0 2px rgba(108, 99, 255, 0.35);
+  box-shadow: inset 0 0 0 2px var(--text-1);
 }
 
 .note-item__float {
@@ -200,5 +198,5 @@
   align-items: center;
   margin-right: 4px;
   vertical-align: -1px;
-  color: var(--brand-1);
+  color: var(--text-2);
 }

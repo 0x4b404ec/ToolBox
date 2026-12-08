@@ -67,7 +67,7 @@
   overflow: auto;
   border-radius: var(--r-sm);
   background: var(--surface-2);
-  box-shadow: inset 3px 3px 7px var(--shadow-lo), inset -3px -3px 7px var(--shadow-hi);
+  border: 1px solid var(--border-strong);
   font-family: 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
   font-size: var(--fs-sm);
   line-height: 1.6;

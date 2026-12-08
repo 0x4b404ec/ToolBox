@@ -37,9 +37,21 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  border-radius: 28px;
+  border-radius: var(--r-md);
   background: var(--surface);
-  box-shadow: 8px 8px 22px var(--shadow-lo), -8px -8px 22px var(--shadow-hi);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-window);
+}
+
+/* 桌面端：窗口本身就是边界，不需要留白、圆角和投影 */
+html[data-shell='desktop'] .frame {
+  padding: 0;
+}
+
+html[data-shell='desktop'] .frame__surface {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 /* 桌面端：窗口本身透明，body 不能画背景，否则圆角外面会露出矩形底色 */
@@ -104,10 +116,9 @@ html[data-shell='desktop'] .app__backdrop {
   transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
 
-/* 同一时刻只有一项是凸起的，列表本身不铺阴影 */
+/* 选中项：主题色淡底 */
 .launcher__item[aria-selected='true'] {
-  background: var(--surface);
-  box-shadow: 3px 3px 8px var(--shadow-lo), -3px -3px 8px var(--shadow-hi);
+  background: var(--accent-soft);
 }
 
 .launcher__icon {
@@ -117,12 +128,12 @@ html[data-shell='desktop'] .app__backdrop {
   width: 32px;
   height: 32px;
   border-radius: var(--r-xs);
-  color: var(--brand-1);
+  color: var(--text-2);
   background: var(--surface-2);
 }
 
 .launcher__item[aria-selected='true'] .launcher__icon {
-  background: var(--grad-brand-soft);
+  background: var(--surface-3);
 }
 
 .launcher__text {
@@ -190,7 +201,7 @@ html[data-shell='desktop'] .app__backdrop {
   height: 20px;
   border-radius: 6px;
   color: var(--text-invert);
-  background: var(--grad-brand);
+  background: var(--primary);
 }
 
 .titlebar__badge {
@@ -222,7 +233,7 @@ html[data-shell='desktop'] .app__backdrop {
 }
 
 .win-btn:hover {
-  background: rgba(255, 255, 255, 0.75);
+  background: var(--surface-hover);
   color: var(--text-1);
 }
 
@@ -249,7 +260,7 @@ html[data-shell='desktop'] .app__backdrop {
   padding: var(--s-2);
   border-radius: var(--r-md);
   background: var(--surface-2);
-  box-shadow: inset 2px 2px 6px var(--shadow-lo), inset -2px -2px 6px var(--shadow-hi);
+  border: 1px solid var(--border);
 }
 
 .sidebar__scroll {
@@ -293,13 +304,13 @@ html[data-shell='desktop'] .app__backdrop {
 
 .sidebar__item:hover {
   color: var(--text-1);
-  background: rgba(255, 255, 255, 0.6);
+  background: var(--surface-hover);
 }
 
 .sidebar__item[aria-current='page'] {
-  color: var(--brand-1);
-  background: var(--surface);
-  box-shadow: 3px 3px 8px var(--shadow-lo), -3px -3px 8px var(--shadow-hi);
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 500;
 }
 
 .sidebar__name {
@@ -318,7 +329,7 @@ html[data-shell='desktop'] .app__backdrop {
   color: var(--text-3);
   font-family: inherit;
   font-size: 10px;
-  box-shadow: 0 1px 2px var(--shadow-lo-soft);
+  box-shadow: none;
 }
 
 .sidebar__foot {
@@ -442,7 +453,32 @@ html[data-shell='desktop'] .app__backdrop {
   font-family: inherit;
   font-size: var(--fs-xs);
   font-weight: 600;
-  box-shadow: inset 2px 2px 4px var(--shadow-lo), inset -1px -1px 3px var(--shadow-hi);
+  border: 1px solid var(--border);
+}
+
+/* 主题色选择：一排小圆点，选中项外套一圈主题色 */
+.settings__accents {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.settings__accent {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(17, 24, 39, 0.08);
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+.settings__accent:hover {
+  transform: scale(1.08);
+}
+
+.settings__accent[data-on] {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
 }
 
 /* ─────────────────────────── 窄窗口降级 ─────────────────────────── */

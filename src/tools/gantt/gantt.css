@@ -13,7 +13,7 @@
 
 .gantt__names-head {
   flex: none;
-  border-bottom: 1px solid rgba(163, 177, 198, 0.3);
+  border-bottom: 1px solid var(--border);
 }
 
 .gantt__name {
@@ -48,7 +48,7 @@
 }
 
 .gantt__name:hover {
-  color: var(--brand-1);
+  color: var(--text-1);
 }
 
 .gantt__scroll {
@@ -64,7 +64,7 @@
 
 .gantt__axis {
   display: flex;
-  border-bottom: 1px solid rgba(163, 177, 198, 0.3);
+  border-bottom: 1px solid var(--border);
 }
 
 .gantt__day {
@@ -78,7 +78,7 @@
 }
 
 .gantt__day[data-weekend] {
-  background: rgba(163, 177, 198, 0.12);
+  background: var(--surface-hover);
 }
 
 /* 竖向网格线靠背景重复渐变画，比逐列渲染 div 便宜 */
@@ -86,13 +86,13 @@
   background-image: repeating-linear-gradient(
     90deg,
     transparent 0 25px,
-    rgba(163, 177, 198, 0.22) 25px 26px
+    var(--border) 25px 26px
   );
 }
 
 .gantt__row {
   position: relative;
-  border-bottom: 1px solid rgba(163, 177, 198, 0.14);
+  border-bottom: 1px solid var(--border);
 }
 
 /* 任务条：底层是灰条，上层渐变填充表示进度。位置与高度由 Timeline 按行高算 */
@@ -102,20 +102,19 @@
   border: 0;
   border-radius: var(--r-pill);
   background: var(--surface-3);
-  box-shadow: inset 0 0 0 1px rgba(163, 177, 198, 0.35);
+  border: 1px solid var(--border);
   overflow: hidden;
   cursor: pointer;
 }
 
 .gantt__bar:hover {
-  box-shadow: inset 0 0 0 1px rgba(108, 99, 255, 0.45);
+  box-shadow: inset 0 0 0 1px var(--text-1);
 }
 
 .gantt__fill {
   position: absolute;
   inset: 0 auto 0 0;
-  background: var(--grad-brand);
-  opacity: 0.9;
+  background: var(--accent);
 }
 
 /* 条上的负责人名字。两层叠着：一层配浅色底槽，一层配渐变填充 */
@@ -144,7 +143,7 @@
   top: 0;
   bottom: 0;
   width: 2px;
-  background: var(--brand-5);
+  background: var(--accent);
   opacity: 0.55;
   pointer-events: none;
 }
@@ -198,7 +197,7 @@
 
 .gantt-form__range {
   width: 100%;
-  accent-color: var(--brand-1);
+  accent-color: var(--text-1);
 }
 
 .gantt-form__error {
@@ -258,7 +257,7 @@
 }
 
 .members__row:hover {
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--surface-hover);
 }
 
 .members__name {

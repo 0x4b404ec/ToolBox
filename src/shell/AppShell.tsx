@@ -7,7 +7,6 @@ import {
   WINDOW_GEOMETRY,
   applyWindowMode,
   hideToTray,
-  minimizeWindow,
   type WindowMode,
 } from '../services/windowControl';
 import { SettingsView } from '../tools/settings/SettingsView';
@@ -47,7 +46,13 @@ function TitleBar({ desktop }: { desktop: boolean }) {
       </div>
 
       <div className="titlebar__actions">
-        <button type="button" className="win-btn" aria-label="最小化" title="最小化" onClick={() => void minimizeWindow()}>
+        <button
+          type="button"
+          className="win-btn"
+          aria-label="最小化到托盘"
+          title="最小化到托盘"
+          onClick={() => void hideToTray()}
+        >
           <Minus size={14} />
         </button>
         <button
@@ -87,6 +92,26 @@ export function AppShell({ initialToolId }: AppShellProps) {
   useEffect(() => {
     void applyWindowMode(mode);
   }, [mode]);
+
+  // 托盘右键「设置」：Rust 侧 emit，前端切到设置页
+  useEffect(() => {
+    if (!isDesktop()) return;
+
+    let unlisten: (() => void) | undefined;
+    let disposed = false;
+
+    void (async () => {
+      const { listen } = await import('@tauri-apps/api/event');
+      const stop = await listen('tray:open-settings', () => setMode('settings'));
+      if (disposed) stop();
+      else unlisten = stop;
+    })();
+
+    return () => {
+      disposed = true;
+      unlisten?.();
+    };
+  }, []);
 
   // 唤出快捷键：桌面端将来换成全局热键插件，浏览器端只在本窗口内有效
   useEffect(() => bindSummonKeys(() => setMode('launcher')), []);

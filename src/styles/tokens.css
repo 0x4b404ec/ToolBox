@@ -1,67 +1,69 @@
 /* ============================================================================
    设计令牌 —— 全程序视觉的唯一来源
-   规则：组件里禁止出现字面色值 / 字面圆角 / 字面阴影，一律引用这里的变量。
-   改这一份文件就等于改全局视觉；改不动令牌说明该拆组件，而不是该绕开令牌。
+
+   风格：纯平。白卡片 + 1px 描边，**全站不用阴影**；
+   主题色由强调色一组变量驱动，可在设置里切换（见 theme.ts 与 data-accent）。
+   组件里禁止出现字面色值、字面圆角、字面阴影。
    ============================================================================ */
 
 :root {
   color-scheme: light;
 
-  /* ── 表面（越靠前景越亮，靠光而非边框分层） ── */
-  --bg: #eef1f6;
-  --surface: #f4f6fa;
-  --surface-2: #e9edf4;
-  --surface-3: #e2e7f0;
+  /* ── 表面 ── */
+  --bg: #f5f7f5;
+  --surface: #ffffff;
+  --surface-2: #f7f9f7;
+  --surface-3: #eef1ee;
+  --surface-hover: rgba(17, 24, 39, 0.035);
+  --surface-active: rgba(17, 24, 39, 0.06);
 
-  /* ── 文字 ──
-     text-3 对比度约 3.2:1，只允许承载提示/占位，不得承载正文；
-     这条不是风格偏好，是无障碍底线。 */
-  --text-1: #2c3038;
-  --text-2: #5b6270;
-  --text-3: #8a93a3;
+  /* ── 描边：纯平风格里唯一的层次手段 ── */
+  --border: #ecf0ec;
+  --border-strong: #e1e6e1;
+
+  /* ── 文字 ── */
+  --text-1: #111827;
+  --text-2: #6b7280;
+  --text-3: #9ca3af;
   --text-invert: #ffffff;
 
-  /* ── 新拟态的光 ──
-     新拟态只有两个光源：左上白、右下灰。所有高度都由这两支推导。 */
-  --shadow-hi: rgba(255, 255, 255, 0.95);
-  --shadow-lo: rgba(163, 177, 198, 0.55);
-  --shadow-lo-soft: rgba(163, 177, 198, 0.35);
+  /* ── 主题色（默认绿，由 data-accent 覆盖） ──
+     下面这组是默认值；theme.ts 会在启动时打上 data-accent。 */
+  --accent: #12b76a;
+  --accent-hover: #0fa35e;
+  --accent-press: #0b8c50;
+  --accent-soft: rgba(18, 183, 106, 0.1);
+  --accent-soft-strong: rgba(18, 183, 106, 0.16);
 
-  /* ── 品牌渐变 ──
-     参考图色板写作 #9E6DDS，非法十六进制，按邻近色取 #9E6DD9。 */
-  --brand-1: #6c63ff;
-  --brand-2: #9e6dd9;
-  --brand-3: #a786fa;
-  --brand-4: #7d3cfc;
-  --brand-5: #c084fc;
-  --grad-brand: linear-gradient(135deg, #6c63ff 0%, #9e6dd9 48%, #c084fc 100%);
-  --grad-brand-soft: linear-gradient(135deg, rgba(108, 99, 255, 0.14), rgba(192, 132, 252, 0.14));
-  --grad-cool: linear-gradient(135deg, #4cc9f0 0%, #6c63ff 100%);
+  /* 主按钮跟随主题色 */
+  --primary: var(--accent);
+  --primary-hover: var(--accent-hover);
+  --primary-press: var(--accent-press);
 
   /* ── 语义色 ── */
-  --ok: #2fbf8f;
-  --warn: #f2a33c;
-  --danger: #ef5a6f;
+  --ok: #12b76a;
+  --ok-text: #0f8a52;
+  --warn: #f79009;
+  --danger: #f04438;
+  --danger-text: #b42318;
 
-  /* 浅底上的「文字级」语义色。--ok/--danger 只适合画形状和底色，
-     直接拿来写小字对比度不足（约 2:1），所以单独给一套深色变体。 */
-  --ok-text: #1c8b66;
-  --danger-text: #c2374c;
+  /* ── 阴影：全站不使用 ── */
+  --shadow-card: none;
+  --shadow-flyout: none;
+  --shadow-window: none;
 
-  /* ── 语法着色（JSON 等只读文本） ──
-     这几个是对比度验证过的深色变体，不要直接拿 --warn / --ok 当语法色：
-     它们在浅底上只有 2:1 左右，代码会糊成一片。 */
-  --syntax-key: #7d3cfc;
-  --syntax-string: #1c8b66;
+  /* ── 语法着色 ── */
+  --syntax-key: #7c3aed;
+  --syntax-string: #0f8a52;
   --syntax-number: #2563eb;
   --syntax-literal: #b45309;
-  --syntax-punct: #5b6270;
+  --syntax-punct: #6b7280;
 
-  /* ── 圆角 ── */
-  --r-xs: 8px;
-  --r-sm: 12px;
-  --r-md: 18px;
-  --r-lg: 24px;
+  /* ── 圆角：按钮 6，卡片 10，大容器 12 ── */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 12px;
   --r-pill: 999px;
 
   /* ── 间距（4 的倍数） ── */
@@ -74,27 +76,70 @@
   --s-8: 32px;
   --s-10: 40px;
 
+  /* ── 字体 ── */
+  --font-sans: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui,
+    'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+
   /* ── 字阶 ── */
-  --fs-display: 52px;
-  --fs-h1: 32px;
-  --fs-h2: 22px;
-  --fs-h3: 16px;
+  --fs-display: 34px;
+  --fs-h1: 28px;
+  --fs-h2: 20px;
+  --fs-h3: 14px;
   --fs-body: 14px;
-  --fs-sm: 13px;
+  --fs-sm: 12px;
   --fs-xs: 12px;
   --fs-tiny: 11px;
 
-  --font-sans: 'Inter', 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system,
-    'PingFang SC', 'Microsoft YaHei', sans-serif;
-
   /* ── 动效 ── */
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
-  --dur: 0.18s;
+  --dur: 150ms;
 
   /* ── 层级 ── */
   --z-sidebar: 10;
   --z-overlay: 100;
   --z-toast: 200;
+}
+
+/* ── 主题色档位 ──
+   只换强调色一组，其余令牌不动：换主题不该改变布局和灰度层次。 */
+html[data-accent='green'] {
+  --accent: #12b76a;
+  --accent-hover: #0fa35e;
+  --accent-press: #0b8c50;
+  --accent-soft: rgba(18, 183, 106, 0.1);
+  --accent-soft-strong: rgba(18, 183, 106, 0.16);
+}
+
+html[data-accent='blue'] {
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-press: #1a43bd;
+  --accent-soft: rgba(37, 99, 235, 0.1);
+  --accent-soft-strong: rgba(37, 99, 235, 0.16);
+}
+
+html[data-accent='violet'] {
+  --accent: #7c3aed;
+  --accent-hover: #6d28d9;
+  --accent-press: #5b21b6;
+  --accent-soft: rgba(124, 58, 237, 0.1);
+  --accent-soft-strong: rgba(124, 58, 237, 0.16);
+}
+
+html[data-accent='amber'] {
+  --accent: #d97706;
+  --accent-hover: #b45309;
+  --accent-press: #92400e;
+  --accent-soft: rgba(217, 119, 6, 0.12);
+  --accent-soft-strong: rgba(217, 119, 6, 0.18);
+}
+
+html[data-accent='rose'] {
+  --accent: #e11d48;
+  --accent-hover: #be123c;
+  --accent-press: #9f1239;
+  --accent-soft: rgba(225, 29, 72, 0.1);
+  --accent-soft-strong: rgba(225, 29, 72, 0.16);
 }
 
 @media (prefers-reduced-motion: reduce) {

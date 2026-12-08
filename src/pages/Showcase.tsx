@@ -67,8 +67,8 @@ const ACTIVITY = [
 ];
 
 const PALETTE = [
-  { label: 'Primary', colors: ['#6c63ff', '#9e6dd9', '#a786fa', '#7d3cfc', '#c084fc'] },
-  { label: 'Neutral', colors: ['#f3f4f6', '#e9edf4', '#d1d5db', '#9ca3af', '#687280'] },
+  { label: 'Neutral', colors: ['#ffffff', '#f7f9f7', '#eef1ee', '#6b7280'] },
+  { label: 'Accent / 语义色', colors: ['#12b76a', '#2563eb', '#f79009', '#f04438'] },
 ];
 
 const ICONS = [
@@ -85,7 +85,7 @@ function AreaChart({
   values,
   id,
   className,
-  stroke = '#6c63ff',
+  stroke = 'var(--accent)',
 }: {
   values: number[];
   id: string;
@@ -132,8 +132,8 @@ function BarChart({ values, id }: { values: number[]; id: string }) {
     <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="chart chart--bars" aria-hidden>
       <defs>
         <linearGradient id={id} x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0%" stopColor="#6c63ff" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="#7d3cfc" stopOpacity="0.95" />
+          <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.9" />
         </linearGradient>
       </defs>
       {values.map((value, index) => {
@@ -162,8 +162,8 @@ function Donut({ percent, id }: { percent: number; id: string }) {
     <svg viewBox="0 0 40 40" className="chart chart--donut" aria-hidden>
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#6c63ff" />
-          <stop offset="100%" stopColor="#c084fc" />
+          <stop offset="0%" stopColor="var(--accent)" />
+          <stop offset="100%" stopColor="var(--accent-hover)" />
         </linearGradient>
       </defs>
       <circle cx="20" cy="20" r={radius} fill="none" stroke="var(--surface-3)" strokeWidth="5" />
@@ -279,7 +279,7 @@ function PanelPreview({ active, onNavigate }: { active: string; onNavigate: (lab
             <BarChart values={[14, 26, 18, 32, 24, 40, 30]} id="spark-users" />
           </StatCard>
           <StatCard label="Sessions" value="8,560" icon={<User size={15} />} delta="+9.1% vs last month" deltaTone="up">
-            <AreaChart values={[8, 14, 12, 20, 17, 28, 25, 36]} id="spark-sessions" stroke="#9e6dd9" className="chart--sm" />
+            <AreaChart values={[8, 14, 12, 20, 17, 28, 25, 36]} id="spark-sessions" stroke="var(--accent)" className="chart--sm" />
           </StatCard>
           <StatCard label="Bounce Rate" value="24.8%" icon={<TrendingUp size={15} />} delta="-3.1% vs last month" deltaTone="down">
             <div className="panel__donut">
@@ -352,10 +352,11 @@ export function Showcase() {
     <div className="sg">
       <header className="sg__head">
         <div>
-          <p className="sg__eyebrow">ToolBox · Design System v0.1</p>
-          <h1 className="sg__title">新拟态界面规范</h1>
+          <p className="sg__eyebrow">ToolBox · Design System v0.3</p>
+          <h1 className="sg__title">极简主义风格指南</h1>
           <p className="sg__lead">
-            柔和阴影、浅色层次、大圆角与渐变光晕。这一页是 M0 的验收物：下面每个控件都直接消费
+            白底、黑字、灰色辅助、单一蓝色点缀。层级只靠 1px 描边和极浅灰分区，
+            阴影只留给浮层与窗口。这一页是验收物：下面每个控件都直接消费
             <code>tokens.css</code> 中的变量，没有一处字面色值。
           </p>
         </div>
@@ -373,10 +374,10 @@ export function Showcase() {
         <PanelPreview active={activeNav} onNavigate={setActiveNav} />
       </Section>
 
-      <Section title="色板" note="tokens.css · 品牌渐变只能成对出现">
+      <Section title="色板" note="tokens.css · Accent 与 Neutral 两个层面">
         <Card className="swatches">
           <div className="swatches__group">
-            <p className="demo__label">Primary</p>
+            <p className="demo__label">Neutral</p>
             <div className="swatches__row">
               {PALETTE[0].colors.map((hex) => (
                 <div key={hex} className="swatch">
@@ -389,7 +390,7 @@ export function Showcase() {
           </div>
 
           <div className="swatches__group">
-            <p className="demo__label">Neutral</p>
+            <p className="demo__label">Accent / 语义色</p>
             <div className="swatches__row">
               {PALETTE[1].colors.map((hex) => (
                 <div key={hex} className="swatch">
@@ -400,33 +401,16 @@ export function Showcase() {
             </div>
           </div>
 
-          <div className="swatches__group">
-            <p className="demo__label">Gradient</p>
-            <div className="swatches__row">
-              <div className="swatch">
-                <span className="swatch__chip swatch__chip--cool" />
-                <code className="swatch__hex">Blue → Cyan</code>
-              </div>
-              <div className="swatch">
-                <span className="swatch__chip swatch__chip--brand" />
-                <code className="swatch__hex">Cyan → Purple</code>
-              </div>
-              <div className="swatch">
-                <span className="swatch__chip swatch__chip--pink" />
-                <code className="swatch__hex">Purple → Pink</code>
-              </div>
-            </div>
-          </div>
         </Card>
       </Section>
 
-      <Section title="排版" note="Inter / Segoe UI Variable · 字重 300–700">
+      <Section title="排版" note="Segoe UI Variable · 字重 400 / 600">
         <Card className="typo">
           <div className="typo__display">
             <span className="typo__aa">Aa</span>
             <div>
-              <p className="typo__family">Inter / Segoe UI Variable Display</p>
-              <p className="typo__weights">Light · Regular · Medium · SemiBold · Bold</p>
+              <p className="typo__family">Segoe UI Variable</p>
+              <p className="typo__weights">Regular · Semibold</p>
             </div>
           </div>
           <hr className="tb-divider" />
@@ -563,23 +547,23 @@ export function Showcase() {
             />
           </Demo>
 
-          <Demo title="高度（Elevation）" wide>
+          <Demo title="层级（Fill）" wide>
             <div className="elev">
               <div className="elev__item tb-elev-raised-1">
                 <span>raised-1</span>
-                <small>静态卡片</small>
+                <small>卡片：填充 + 描边</small>
               </div>
               <div className="elev__item tb-elev-raised-2">
                 <span>raised-2</span>
-                <small>浮层 / 弹窗</small>
+                <small>浮层：投影</small>
               </div>
               <div className="elev__item tb-elev-inset">
                 <span>inset</span>
-                <small>输入 / 选中 / 按下</small>
+                <small>次级填充：输入区</small>
               </div>
               <div className="elev__item tb-elev-list">
                 <span>list</span>
-                <small>列表项专用</small>
+                <small>列表项：无描边</small>
               </div>
             </div>
           </Demo>
@@ -601,24 +585,24 @@ export function Showcase() {
           <Card className="notes">
             <ol>
               <li>
-                <strong>列表项禁止用 raised-1 / raised-2。</strong>
-                30 行列表等于 60 层模糊阴影，滚动必掉帧，改用 <code>tb-elev-list</code>。
+                <strong>层级靠填充色和 1px 描边，不靠投影。</strong>
+                只有浮层和窗口加阴影；卡片之间用表面亮度差区分，否则整页会糊成一片。
               </li>
               <li>
-                <strong>backdrop-filter 同时只能存在一个。</strong>
-                只给弹窗和命令面板，超过一个明显掉帧。
+                <strong>选中态 = 左侧 3px 强调色条 + 淡底。</strong>
+                不要用整块强调色填充，那会和主按钮抢注意力。
               </li>
               <li>
-                <strong>焦点环必须显式画。</strong>
-                新拟态的阴影无法表达键盘焦点，删掉 <code>outline</code> 等于键盘不可用。
+                <strong>焦点环 2px、跟随文字色。</strong>
+                不能只靠强调色，因为焦点要在强调色按钮上也能看见。
+              </li>
+              <li>
+                <strong>圆角只有两档：控件 4px、容器 8px。</strong>
+                多一档就会出现「这个卡片为什么比那个圆一点」的错觉。
               </li>
               <li>
                 <strong>text-3 不承载正文。</strong>
-                它对背景的对比度约 3.2:1，只允许做提示和占位。
-              </li>
-              <li>
-                <strong>按下 = raised → inset。</strong>
-                这是本风格唯一的点击反馈语言，不要改用变色或缩放代替。
+                它只做提示和占位，正文一律用 text-1 / text-2。
               </li>
             </ol>
           </Card>
@@ -628,7 +612,7 @@ export function Showcase() {
       <footer className="sg__foot">
         <Info size={15} aria-hidden />
         <span>
-          M0 交付物 · 渐变与阴影全部由 CSS 令牌驱动，后续换肤只改 <code>tokens.css</code>。
+          v0.2 · 分层、圆角、强调色全部由 CSS 令牌驱动，换主题只改 <code>tokens.css</code>。
         </span>
       </footer>
 

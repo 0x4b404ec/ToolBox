@@ -18,17 +18,12 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   font-size: var(--fs-body);
-  line-height: 1.55;
+  line-height: 1.5;
   color: var(--text-1);
   -webkit-font-smoothing: antialiased;
-
-  /* 参考图的弥散背景：三个大半径径向渐变叠在浅灰底上。
-     用纯 CSS 而不是图片，是为了窗口缩放和高 DPI 下不糊、不增加包体。 */
   background-color: var(--bg);
-  background-image:
-    radial-gradient(1100px 560px at 8% -10%, rgba(108, 99, 255, 0.12), transparent 62%),
-    radial-gradient(900px 520px at 92% -6%, rgba(192, 132, 252, 0.12), transparent 58%),
-    radial-gradient(800px 700px at 50% 112%, rgba(76, 201, 240, 0.09), transparent 62%);
+  /* 顶部一层跟随主题色的极淡光晕，模拟参考图那种「从左上亮起来」的感觉 */
+  background-image: radial-gradient(900px 420px at 16% -14%, var(--accent-soft), transparent 62%);
   background-attachment: fixed;
 }
 
@@ -57,14 +52,14 @@ svg {
   display: block;
 }
 
-/* 焦点环：新拟态无法用阴影表达焦点，必须显式画出来。
-   删掉这条会让键盘操作彻底不可用，不是可选装饰。 */
+/* 焦点环：2px 纯黑 + 1px 间距。极简风格里不用彩色焦点环，
+   因为它会和强调色的使用抢注意力。 */
 :where(a, button, input, textarea, select, [tabindex]):focus-visible {
-  outline: 2px solid var(--brand-1);
-  outline-offset: 2px;
+  outline: 2px solid var(--text-1);
+  outline-offset: 1px;
 }
 
-/* 滚动条收细，默认滚动条会把浅色界面切得很脏 */
+/* 滚动条：细、浅，只在需要时露出来 */
 :where(*)::-webkit-scrollbar {
   width: 10px;
   height: 10px;
@@ -78,11 +73,11 @@ svg {
   border: 3px solid transparent;
   border-radius: var(--r-pill);
   background-clip: content-box;
-  background-color: var(--surface-3);
+  background-color: rgba(17, 17, 17, 0.16);
 }
 
 :where(*)::-webkit-scrollbar-thumb:hover {
-  background-color: var(--text-3);
+  background-color: rgba(17, 17, 17, 0.3);
 }
 
 /* 无障碍：视觉隐藏但保留给读屏和焦点顺序 */

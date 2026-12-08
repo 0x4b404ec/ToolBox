@@ -52,12 +52,6 @@ export async function applyWindowMode(mode: WindowMode): Promise<void> {
   await win.setResizable(geometry.resizable);
 }
 
-export async function minimizeWindow(): Promise<void> {
-  if (!isDesktop()) return;
-  const win = await currentWindow();
-  await win.minimize();
-}
-
 /** 关闭按钮不退出进程：隐藏到托盘，避免误关导致「工具不见了」 */
 export async function hideToTray(): Promise<void> {
   if (!isDesktop()) return;

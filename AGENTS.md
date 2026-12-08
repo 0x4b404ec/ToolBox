@@ -23,15 +23,17 @@ Windows 桌面小工具集合。常驻托盘、热键唤出、单窗口承载多
 ## 硬性约束
 
 1. **颜色、圆角、阴影、间距一律引用 `src/styles/tokens.css` 的变量。** 唯一例外是色板展示页里必须显示十六进制值的地方，需加注释说明。
-2. **高度只用 `primitives.css` 里的五个类**（raised-1 / raised-2 / inset / flat / list），不新增第六档。
-3. **列表项用 `tb-elev-list`，禁止 raised。** 原因见 `docs/design/ui-system.md` 红线 1。
-4. **`backdrop-filter` 同时只能存在一个实例。**
-5. **`src/tools/` 下不允许出现 `invoke()`**，跨进程调用只能走 `src/services/`。
-6. **`--text-3` 不承载正文**，只做提示与占位符。
-7. **桌面能力必须经 `src/services/` 且先用 `isDesktop()` 门禁。** 直接在组件里 `import('@tauri-apps/api/...')` 执行，会让浏览器预览整页崩掉。
-8. **工具的懒加载组件必须按 id 缓存**（见 `AppShell.tsx` 的 `lazyCache`）。在 render 里直接调 `lazy()` 会导致每次重渲染都重挂载工具视图。
-9. **多窗口共享的数据必须先汇聚到模块级 store 再广播**，组件里不许直接读写 `localStorage`。便签已有多窗口场景，绕过 store 就会互相覆盖。
-10. **`scripts/*.ps1` 必须保持纯 ASCII。** Windows PowerShell 5.1 把无 BOM 的 UTF-8 当 ANSI 读，任何中文注释都会让脚本解析失败。
+2. **层级只用 `primitives.css` 里的五个类**（raised-1 / raised-2 / inset / flat / list），不新增第六档。它们现在是「填充 + 描边」的语义，不再是阴影。
+3. **全站不加阴影**（包括弹窗与浮窗），层次只用 1px 描边与背景差。
+4. **选中态 = `--accent-soft` 底 + `--accent` 文字**，不做左侧色条、不做整块实色填充。
+5. **主按钮用 `--primary`（间接指向主题色）**，主题色只做强调、不铺大面积；语义色只在状态提示里出现。
+6. **`src/tools/` 下不允许出现 `invoke()`**，跨进程调用只能走 `src/services/`。
+7. **`--text-3` 不承载正文**，只做提示与占位符。
+8. **桌面能力必须经 `src/services/` 且先用 `isDesktop()` 门禁。** 直接在组件里 `import('@tauri-apps/api/...')` 执行，会让浏览器预览整页崩掉。
+9. **工具的懒加载组件必须按 id 缓存**（见 `AppShell.tsx` 的 `lazyCache`）。在 render 里直接调 `lazy()` 会导致每次重渲染都重挂载工具视图。
+10. **多窗口共享的数据必须先汇聚到模块级 store 再广播**，组件里不许直接读写 `localStorage`。便签已有多窗口场景，绕过 store 就会互相覆盖。
+11. **`scripts/*.ps1` 必须保持纯 ASCII。** Windows PowerShell 5.1 把无 BOM 的 UTF-8 当 ANSI 读，任何中文注释都会让脚本解析失败。
+12. **禁止用 Shell 做含中文的批量替换。** `Get-Content -Raw` 在 5.1 下按 ANSI 读，会把 UTF-8 注释写成乱码（本项目踩过一次，回滚了 5 个文件）。中文改动只用编辑工具。
 
 ## 校验命令
 

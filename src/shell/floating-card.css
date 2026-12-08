@@ -25,7 +25,8 @@
   overflow: hidden;
   border-radius: var(--r-md);
   background: var(--surface);
-  box-shadow: 8px 8px 22px var(--shadow-lo), -8px -8px 22px var(--shadow-hi);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-window);
   transition: opacity var(--dur) var(--ease);
 }
 
@@ -80,14 +81,14 @@
 }
 
 .fc__btn:hover {
-  background: rgba(255, 255, 255, 0.8);
+  background: var(--surface-hover);
   color: var(--text-1);
 }
 
-/* 置顶中：图钉实心高亮 */
+/* 置顶中：图标加深 */
 .fc__btn[data-on] {
-  color: var(--brand-1);
-  background: rgba(108, 99, 255, 0.14);
+  color: var(--text-1);
+  background: var(--surface-3);
 }
 
 /* 透明度按钮显示百分比，宽度随文字走 */

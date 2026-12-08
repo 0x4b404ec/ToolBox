@@ -2,6 +2,7 @@ import { Command, Info, Palette } from 'lucide-react';
 import { useState } from 'react';
 import { Button, Card, Toggle } from '../../design/primitives';
 import { readJson, writeJson } from '../../services/storage';
+import { ACCENT_OPTIONS, loadAccent, saveAccent, type AccentTheme } from '../../services/theme';
 import { ToolLayout } from '../../shell/ToolLayout';
 
 export interface SettingsViewProps {
@@ -31,6 +32,12 @@ export function SettingsView({ hotkey, desktop, onOpenTool }: SettingsViewProps)
     ...DEFAULT_PREFS,
     ...readJson<Partial<Prefs>>(PREFS_KEY, {}),
   }));
+  const [accent, setAccent] = useState<AccentTheme>(() => loadAccent());
+
+  const pickAccent = (theme: AccentTheme) => {
+    setAccent(theme);
+    saveAccent(theme);
+  };
 
   const update = (patch: Partial<Prefs>) => {
     setPrefs((previous) => {
@@ -91,8 +98,30 @@ export function SettingsView({ hotkey, desktop, onOpenTool }: SettingsViewProps)
 
         <div className="settings__row">
           <div>
-            <strong>主题</strong>
-            <span>暗色模式要重调整套光的方向，排在 M3</span>
+            <strong>主题色</strong>
+            <span>只换强调色，布局与灰度层次不动</span>
+          </div>
+          <div className="settings__accents">
+            {ACCENT_OPTIONS.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                className="settings__accent"
+                data-on={accent === option.id || undefined}
+                style={{ background: option.swatch }}
+                aria-label={`主题色 ${option.label}`}
+                aria-pressed={accent === option.id}
+                title={option.label}
+                onClick={() => pickAccent(option.id)}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="settings__row">
+          <div>
+            <strong>明暗模式</strong>
+            <span>暗色需要单独一套灰阶，排在 M3</span>
           </div>
           <kbd className="settings__kbd">浅色</kbd>
         </div>

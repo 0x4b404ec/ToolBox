@@ -25,7 +25,7 @@
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--brand-1);
+  color: var(--text-2);
 }
 
 .sg__title {
@@ -50,7 +50,7 @@
   background: var(--surface-2);
   font-family: 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
   font-size: 0.92em;
-  color: var(--brand-4);
+  color: var(--text-2);
 }
 
 .sg__foot {
@@ -105,7 +105,7 @@
   padding: var(--s-3);
   border-radius: var(--r-md);
   background: var(--surface-2);
-  box-shadow: inset 2px 2px 6px var(--shadow-lo), inset -2px -2px 6px var(--shadow-hi);
+  border: 1px solid var(--border);
 }
 
 .panel__brand {
@@ -124,8 +124,7 @@
   height: 30px;
   border-radius: var(--r-xs);
   color: var(--text-invert);
-  background: var(--grad-brand);
-  box-shadow: 0 4px 10px rgba(108, 99, 255, 0.32);
+  background: var(--primary);
 }
 
 .panel__nav {
@@ -160,9 +159,8 @@
 }
 
 .nav-item[aria-current='page'] {
-  color: var(--brand-1);
-  background: var(--surface);
-  box-shadow: 3px 3px 8px var(--shadow-lo), -3px -3px 8px var(--shadow-hi);
+  color: var(--text-1);
+  background: var(--surface-3);
 }
 
 .panel__user {
@@ -173,7 +171,7 @@
   padding: var(--s-3);
   border-radius: var(--r-sm);
   background: var(--surface);
-  box-shadow: 3px 3px 8px var(--shadow-lo), -3px -3px 8px var(--shadow-hi);
+  border: 1px solid var(--border);
 }
 
 .panel__user strong {
@@ -198,7 +196,7 @@
   font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-invert);
-  background: var(--grad-cool);
+  background: var(--accent);
 }
 
 .panel__main {
@@ -342,7 +340,7 @@
   width: 26px;
   height: 26px;
   border-radius: var(--r-xs);
-  color: var(--brand-1);
+  color: var(--text-2);
   background: var(--surface-2);
 }
 
@@ -395,19 +393,19 @@
 .swatch__chip {
   height: 44px;
   border-radius: var(--r-sm);
-  box-shadow: 3px 3px 8px var(--shadow-lo), -3px -3px 8px var(--shadow-hi);
+  border: 1px solid var(--border);
 }
 
 .swatch__chip--cool {
-  background: var(--grad-cool);
+  background: var(--accent);
 }
 
 .swatch__chip--brand {
-  background: var(--grad-brand);
+  background: var(--primary);
 }
 
 .swatch__chip--pink {
-  background: linear-gradient(135deg, #c084fc 0%, #f472b6 100%);
+  background: var(--danger);
 }
 
 .swatch__hex {
@@ -436,10 +434,7 @@
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.05em;
-  background: var(--grad-brand);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--text-1);
 }
 
 .typo__family {
