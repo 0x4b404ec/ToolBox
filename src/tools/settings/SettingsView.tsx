@@ -69,7 +69,7 @@ export function SettingsView({ hotkey, desktop, onOpenTool }: SettingsViewProps)
         <div className="settings__row">
           <div>
             <strong>唤出快捷键</strong>
-            <span>{desktop ? '全局生效，其他窗口聚焦时也能唤起' : '浏览器预览下只在本页内有效'}</span>
+            <span>{desktop ? '全局生效，任何窗口聚焦时都能唤回主窗口' : '浏览器预览不注册全局热键'}</span>
           </div>
           <kbd className="settings__kbd">{hotkey}</kbd>
         </div>

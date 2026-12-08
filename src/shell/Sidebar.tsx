@@ -1,4 +1,4 @@
-import { Command, Settings } from 'lucide-react';
+import { Settings } from 'lucide-react';
 import type { WindowMode } from '../services/windowControl';
 import { CATEGORY_LABEL, CATEGORY_ORDER, TOOLS } from './registry';
 
@@ -8,7 +8,6 @@ export interface SidebarProps {
   /** 实际生效的全局快捷键，由 Rust 侧注册结果决定 */
   hotkey: string;
   onOpenTool: (id: string) => void;
-  onOpenLauncher: () => void;
   onOpenSettings: () => void;
 }
 
@@ -17,7 +16,6 @@ export function Sidebar({
   activeToolId,
   hotkey,
   onOpenTool,
-  onOpenLauncher,
   onOpenSettings,
 }: SidebarProps) {
   // 只渲染有工具的分类：没有实现的分类不该留一个空标题
@@ -49,11 +47,11 @@ export function Sidebar({
       </div>
 
       <div className="sidebar__foot">
-        <button type="button" className="sidebar__item" onClick={onOpenLauncher}>
-          <Command size={16} aria-hidden />
-          <span className="sidebar__name">搜索</span>
+        {/* 只做提示：热键由 Rust 注册在系统层，界面上点不到，也不该假装能点 */}
+        <p className="sidebar__hint">
+          <span className="sidebar__name">全局唤出</span>
           <kbd className="sidebar__kbd">{hotkey}</kbd>
-        </button>
+        </p>
         <button
           type="button"
           className="sidebar__item"

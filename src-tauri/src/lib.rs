@@ -88,9 +88,8 @@ pub fn run() {
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(move |app, _shortcut, event| {
                     if event.state() == ShortcutState::Pressed {
+                        // 已没有独立的搜索面板可切，热键只负责把主窗口叫回来
                         show_main(app);
-                        // 让前端切回唤出面板，而不是停在原来的工具页
-                        let _ = app.emit("hotkey:summon", ());
                     }
                 })
                 .build(),

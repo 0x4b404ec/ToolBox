@@ -1,12 +1,11 @@
 /* ============================================================================
-   外壳样式：窗口三态、标题栏、侧栏、唤出面板
+   外壳样式：标题栏、侧栏、内容区
    几何来源是 services/windowControl.ts 的 WINDOW_GEOMETRY，两处必须一致。
    ============================================================================ */
 
 /* ─────────────────────────── 舞台 ───────────────────────────
-   stage 的宽高就是真实窗口尺寸。桌面端窗口被设成同样大小，
-   外层 20px padding 留出来专门承载 CSS 阴影——系统窗口本身没有阴影，
-   不留这圈，raised-2 的投影会被窗口边界切平。 */
+   stage 的宽高就是真实窗口尺寸。浏览器预览时外层留 20px padding 承载 CSS 阴影；
+   桌面端窗口透明且没有系统阴影，padding 在下面清零，圆角直接由 border-radius 切出。 */
 
 .app {
   min-height: 100vh;
@@ -62,103 +61,6 @@ html[data-shell='desktop'] body {
 
 html[data-shell='desktop'] .app__backdrop {
   display: none;
-}
-
-/* ─────────────────────────── 唤出面板 ─────────────────────────── */
-
-.launcher {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  height: 100%;
-  padding: 0 14px 14px;
-}
-
-.launcher__drag {
-  flex: none;
-  height: 14px;
-}
-
-.launcher__search {
-  flex: none;
-}
-
-.launcher__hint {
-  padding: var(--s-2) var(--s-2) var(--s-3);
-  font-size: var(--fs-tiny);
-  color: var(--text-3);
-}
-
-.launcher__list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  overflow-y: auto;
-  min-height: 0;
-}
-
-.launcher__item {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-  padding: var(--s-2) var(--s-3);
-  border-radius: var(--r-sm);
-  cursor: pointer;
-  transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
-}
-
-/* 选中项：主题色淡底 */
-.launcher__item[aria-selected='true'] {
-  background: var(--brand-soft);
-}
-
-.launcher__icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--r-xs);
-  color: var(--text-2);
-  background: var(--surface-2);
-}
-
-.launcher__item[aria-selected='true'] .launcher__icon {
-  background: var(--surface-3);
-}
-
-.launcher__text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  flex: 1;
-}
-
-.launcher__text strong {
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--text-1);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.launcher__text small {
-  font-size: var(--fs-tiny);
-  color: var(--text-3);
-}
-
-.launcher__empty {
-  display: grid;
-  place-items: center;
-  flex: 1;
-  padding: var(--s-6);
-  color: var(--text-3);
-  font-size: var(--fs-sm);
-  text-align: center;
 }
 
 /* ─────────────────────────── 标题栏 ─────────────────────────── */
@@ -332,6 +234,18 @@ html[data-shell='desktop'] .app__backdrop {
   gap: 1px;
   margin-top: auto;
   padding-top: var(--s-2);
+}
+
+/* 全局热键只是提示，不是按钮：注册在系统层，点它没有意义 */
+.sidebar__hint {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  height: 28px;
+  margin: 0;
+  padding: 0 var(--s-3);
+  font-size: var(--fs-xs);
+  color: var(--text-3);
 }
 
 /* ─────────────────────────── 内容区 ─────────────────────────── */

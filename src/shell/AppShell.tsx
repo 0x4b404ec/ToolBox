@@ -1,22 +1,15 @@
 import { Minus, Sparkles, X } from 'lucide-react';
 import { Suspense, lazy, useEffect, useState, type CSSProperties, type LazyExoticComponent } from 'react';
 import { isDesktop } from '../services/desktop';
-import { HOTKEY, bindSummonKeys, getActiveHotkey } from '../services/hotkey';
+import { HOTKEY, getActiveHotkey } from '../services/hotkey';
 import { readJson, writeJson } from '../services/storage';
-import {
-  WINDOW_GEOMETRY,
-  applyWindowMode,
-  hideToTray,
-  type WindowMode,
-} from '../services/windowControl';
+import { WINDOW_GEOMETRY, applyWindowMode, hideToTray, type WindowMode } from '../services/windowControl';
 import { SettingsView } from '../tools/settings/SettingsView';
-import { Launcher } from './Launcher';
 import { Sidebar } from './Sidebar';
-import { findTool, type ToolComponent, type ToolModule } from './registry';
+import { findTool, TOOLS, type ToolComponent, type ToolModule } from './registry';
 import './shell.css';
 
-const RECENT_KEY = 'recent-tools';
-const RECENT_MAX = 4;
+const LAST_TOOL_KEY = 'last-tool';
 
 /**
  * 懒加载组件缓存。
@@ -75,16 +68,18 @@ export interface AppShellProps {
 }
 
 /**
- * 外壳：一个窗口的三种状态。
+ * 外壳：单窗口 + 侧栏切换工具。
  *
- * launcher（640×420，置顶、不入任务栏）→ 选中工具 → tool（900×660）
- * tool 里按 Esc 回到 launcher 而不是直接隐藏，因为「换一个工具」是这套界面的主循环。
- * 再按一次 Esc 才隐藏到托盘（桌面端）。
+ * 启动即进工具页，没有独立的搜索面板；全局热键只负责显示与聚焦这个窗口。
+ * Esc 隐藏到托盘，与关闭按钮一致。
  */
 export function AppShell({ initialToolId }: AppShellProps) {
-  const [mode, setMode] = useState<WindowMode>(initialToolId ? 'tool' : 'launcher');
-  const [activeToolId, setActiveToolId] = useState<string | null>(initialToolId ?? null);
-  const [recentIds, setRecentIds] = useState<string[]>(() => readJson<string[]>(RECENT_KEY, []));
+  const [mode, setMode] = useState<WindowMode>('tool');
+  const [activeToolId, setActiveToolId] = useState<string | null>(() => {
+    if (initialToolId) return initialToolId;
+    const remembered = readJson<string | null>(LAST_TOOL_KEY, null);
+    return remembered && findTool(remembered) ? remembered : (TOOLS[0]?.id ?? null);
+  });
   const [hotkey, setHotkey] = useState(HOTKEY);
 
   const desktop = isDesktop();
@@ -127,38 +122,17 @@ export function AppShell({ initialToolId }: AppShellProps) {
     };
   }, []);
 
-  // 全局热键唤出：Rust 侧已把窗口显示并聚焦，这里把界面切回唤出面板
-  useEffect(() => {
-    if (!isDesktop()) return;
-
-    let unlisten: (() => void) | undefined;
-    let disposed = false;
-
-    void (async () => {
-      const { listen } = await import('@tauri-apps/api/event');
-      const stop = await listen('hotkey:summon', () => setMode('launcher'));
-      if (disposed) stop();
-      else unlisten = stop;
-    })();
-
-    return () => {
-      disposed = true;
-      unlisten?.();
-    };
-  }, []);
-
-  // 唤出快捷键：桌面端将来换成全局热键插件，浏览器端只在本窗口内有效
-  useEffect(() => bindSummonKeys(() => setMode('launcher')), []);
-
+  // Esc 隐藏到托盘。设置页里先退回工具页，避免一键把界面藏掉。
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
-      if (mode === 'launcher') {
-        void hideToTray();
+      if (mode === 'settings') {
+        setMode('tool');
         return;
       }
-      setMode('launcher');
+      void hideToTray();
     };
+
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mode]);
@@ -166,11 +140,7 @@ export function AppShell({ initialToolId }: AppShellProps) {
   const openTool = (id: string) => {
     setActiveToolId(id);
     setMode('tool');
-    setRecentIds((previous) => {
-      const next = [id, ...previous.filter((item) => item !== id)].slice(0, RECENT_MAX);
-      writeJson(RECENT_KEY, next);
-      return next;
-    });
+    writeJson(LAST_TOOL_KEY, id);
   };
 
   const stage = WINDOW_GEOMETRY[mode];
@@ -183,41 +153,36 @@ export function AppShell({ initialToolId }: AppShellProps) {
 
   return (
     <div className="app" data-mode={mode}>
-      {/* 浏览器预览时用暗背景模拟桌面；桌面端窗口正好是 stage 尺寸，这层会被隐藏 */}
+      {/* 浏览器预览时用暗背景模拟桌面 */}
       {desktop ? null : <div className="app__backdrop" aria-hidden />}
 
       <div className="app__stage" style={stageStyle}>
         <div className="frame">
           <div className="frame__surface">
-            {mode === 'launcher' ? (
-              <Launcher recent={recentIds} onOpenTool={openTool} />
-            ) : (
-              <div className="shell">
-                <TitleBar desktop={desktop} />
-                <div className="shell__body">
-                  <Sidebar
-                    mode={mode}
-                    activeToolId={activeToolId}
-                    hotkey={hotkey}
-                    onOpenTool={openTool}
-                    onOpenLauncher={() => setMode('launcher')}
-                    onOpenSettings={() => setMode('settings')}
-                  />
+            <div className="shell">
+              <TitleBar desktop={desktop} />
+              <div className="shell__body">
+                <Sidebar
+                  mode={mode}
+                  activeToolId={activeToolId}
+                  hotkey={hotkey}
+                  onOpenTool={openTool}
+                  onOpenSettings={() => setMode('settings')}
+                />
 
-                  <main className="shell__content">
-                    {mode === 'settings' ? (
-                      <SettingsView hotkey={hotkey} desktop={desktop} onOpenTool={openTool} />
-                    ) : ToolView && activeTool ? (
-                      <Suspense fallback={<div className="shell__loading">正在加载…</div>}>
-                        <ToolView toolId={activeTool.id} title={activeTool.title} />
-                      </Suspense>
-                    ) : (
-                      <div className="shell__loading">没有选中的工具</div>
-                    )}
-                  </main>
-                </div>
+                <main className="shell__content">
+                  {mode === 'settings' ? (
+                    <SettingsView hotkey={hotkey} desktop={desktop} onOpenTool={openTool} />
+                  ) : ToolView && activeTool ? (
+                    <Suspense fallback={<div className="shell__loading">正在加载…</div>}>
+                      <ToolView toolId={activeTool.id} title={activeTool.title} />
+                    </Suspense>
+                  ) : (
+                    <div className="shell__loading">没有选中的工具</div>
+                  )}
+                </main>
               </div>
-            )}
+            </div>
           </div>
         </div>
       </div>

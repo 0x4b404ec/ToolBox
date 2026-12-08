@@ -1,26 +1,24 @@
 import { isDesktop } from './desktop';
 
 /**
- * 窗口三态。
+ * 窗口两种状态：工具页与设置页。
  *
- * 一个窗口承载三种尺寸，而不是开三个窗口：多窗口要同步状态、同步路由、
- * 同步焦点，成本远高于在同一个窗口里切换几何参数。
+ * 唤出面板（640×420 的搜索窗口）已删除，窗口从启动起就是完整的主界面，
+ * 全局热键只负责「显示 / 聚焦」这个窗口，不再切换尺寸。
  */
-export type WindowMode = 'launcher' | 'tool' | 'settings';
+export type WindowMode = 'tool' | 'settings';
 
 export interface WindowGeometry {
   width: number;
   height: number;
   resizable: boolean;
-  /** launcher 需要置顶，否则唤出后被别的窗口盖住就失去意义 */
   alwaysOnTop: boolean;
-  /** launcher 不应出现在任务栏，否则任务栏会多出一个空窗口 */
+  /** 启动后不再有 launcher 态，窗口始终出现在任务栏 */
   skipTaskbar: boolean;
 }
 
 export const WINDOW_GEOMETRY: Record<WindowMode, WindowGeometry> = {
-  launcher: { width: 640, height: 420, resizable: false, alwaysOnTop: true, skipTaskbar: true },
-  // 主窗口三态都固定尺寸：这是工具箱，不是编辑器，拖大拖小只会让布局错位
+  // 主窗口固定尺寸：这是工具箱，不是编辑器，拖大拖小只会让布局错位
   tool: { width: 1040, height: 660, resizable: false, alwaysOnTop: false, skipTaskbar: false },
   settings: { width: 1040, height: 660, resizable: false, alwaysOnTop: false, skipTaskbar: false },
 };
@@ -33,9 +31,8 @@ async function currentWindow() {
 /**
  * 把窗口调整到目标状态的几何参数。
  *
- * 顺序有讲究：先解锁可缩放再改尺寸。从 launcher（固定尺寸）切到 tool 时，
- * 如果窗口还是不可缩放状态，部分 Windows 版本会拒绝 setSize，窗口卡在 640×420。
- * 最后才按目标状态重新锁死可缩放。
+ * 顺序有讲究：先解锁可缩放再改尺寸。部分 Windows 版本在不可缩放状态下
+ * 会拒绝 setSize，窗口会卡在旧大小。最后按目标状态重新锁死。
  */
 export async function applyWindowMode(mode: WindowMode): Promise<void> {
   if (!isDesktop()) return;
