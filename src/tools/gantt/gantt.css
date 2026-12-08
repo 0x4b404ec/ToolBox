@@ -114,7 +114,7 @@
 .gantt__fill {
   position: absolute;
   inset: 0 auto 0 0;
-  background: var(--accent);
+  background: var(--brand);
 }
 
 /* 条上的负责人名字。两层叠着：一层配浅色底槽，一层配渐变填充 */
@@ -143,7 +143,7 @@
   top: 0;
   bottom: 0;
   width: 2px;
-  background: var(--accent);
+  background: var(--brand);
   opacity: 0.55;
   pointer-events: none;
 }

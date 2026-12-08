@@ -1,23 +1,24 @@
 /**
  * 主题色。
  *
- * 只用一组 CSS 变量换色：写 data-accent 到 html 上，
- * tokens.css 里对应档位的覆盖块就生效。不重渲染任何组件。
- * 选择结果存本地，启动时在首帧前打上，避免闪一下默认色。
+ * 默认不设 data-accent —— 保持 shadcn 的中性主题（黑主色）。
+ * 用户显式选彩色时，app.css 里对应的 `html[data-accent='xxx']` 会覆盖 --primary，
+ * shadcn 组件因为都用 bg-primary / text-primary，会自动跟着变色。
  */
 import { readJson, writeJson } from './storage';
 
-export type AccentTheme = 'green' | 'blue' | 'violet' | 'amber' | 'rose';
+export type AccentTheme = 'neutral' | 'green' | 'blue' | 'violet' | 'amber' | 'rose';
 
 export interface AccentOption {
   id: AccentTheme;
   label: string;
-  /** 仅用于设置页的小色块，与 tokens.css 里的 --accent 保持一致 */
+  /** 仅用于设置页的小色块 */
   swatch: string;
 }
 
 export const ACCENT_OPTIONS: AccentOption[] = [
-  { id: 'green', label: '绿', swatch: '#12b76a' },
+  { id: 'neutral', label: '默认', swatch: '#171717' },
+  { id: 'green', label: '绿', swatch: '#16a34a' },
   { id: 'blue', label: '蓝', swatch: '#2563eb' },
   { id: 'violet', label: '紫', swatch: '#7c3aed' },
   { id: 'amber', label: '琥珀', swatch: '#d97706' },
@@ -25,7 +26,7 @@ export const ACCENT_OPTIONS: AccentOption[] = [
 ];
 
 const STORAGE_KEY = 'accent';
-const DEFAULT_ACCENT: AccentTheme = 'green';
+const DEFAULT_ACCENT: AccentTheme = 'neutral';
 
 function isAccent(value: unknown): value is AccentTheme {
   return ACCENT_OPTIONS.some((option) => option.id === value);
@@ -37,6 +38,12 @@ export function loadAccent(): AccentTheme {
 }
 
 export function applyAccent(theme: AccentTheme): void {
+  // neutral 时不打属性，让 app.css 的默认主题生效
+  if (theme === 'neutral') {
+    delete document.documentElement.dataset.accent;
+    return;
+  }
+
   document.documentElement.dataset.accent = theme;
 }
 

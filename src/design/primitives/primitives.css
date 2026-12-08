@@ -1,4 +1,4 @@
-﻿/* ============================================================================
+/* ============================================================================
    璁捐鍘熻鏍峰紡锛圵indows 11 / Fluent锛?
    楂樺害涓嶅啀闈犲弻鍚戦槾褰辫〃杈撅紝鑰屾槸銆屽～鍏呰壊 + 1px 鎻忚竟銆嶃€?   闆嗕腑鍦ㄥ悓涓€涓枃浠舵槸涓轰簡璁╄〃闈㈠眰绾у彧鏈変竴濂楀畾涔夛紝缁勪欢涔嬮棿涓嶄細鍚勮嚜鍙戞槑闃村奖銆?   ============================================================================ */
 
@@ -428,8 +428,8 @@
 }
 
 .tb-badge--brand {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--brand-soft);
+  color: var(--brand);
 }
 
 .tb-badge--ok {
@@ -465,8 +465,8 @@
   width: 28px;
   height: 28px;
   border-radius: var(--r-sm);
-  color: var(--accent);
-  background: var(--accent-soft);
+  color: var(--brand);
+  background: var(--brand-soft);
 }
 
 .tb-stat__value {
@@ -514,8 +514,8 @@
   height: 48px;
   margin-bottom: var(--s-2);
   border-radius: var(--r-md);
-  color: var(--accent);
-  background: var(--accent-soft);
+  color: var(--brand);
+  background: var(--brand-soft);
 }
 
 .tb-empty__title {

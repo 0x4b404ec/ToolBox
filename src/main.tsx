@@ -6,6 +6,7 @@ import { bootstrapAccent } from './services/theme';
 // 副作用导入：拉起上次浮在桌面的便签与甘特图窗口（仅桌面端、仅主窗口）
 import './tools/notes/bootstrap';
 import './tools/gantt/bootstrap';
+import './styles/app.css';
 import './styles/tokens.css';
 import './styles/base.css';
 

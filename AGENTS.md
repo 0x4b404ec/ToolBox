@@ -18,6 +18,8 @@ Windows 桌面小工具集合。常驻托盘、热键唤出、单窗口承载多
 | @vitejs/plugin-react | 4.7.0 | 固定版本，5.x 要求 Node 20.19+ |
 | 样式 | 手写 CSS + CSS 变量 | 不用 Tailwind，理由见 `docs/design/app-shell.md` 决策记录 |
 | 图标 | lucide-react | 线宽统一 1.75，不混用其他图标集 |
+| 组件库 | shadcn/ui（new-york） | Tailwind v4 + Radix。组件源码在 `src/components/ui/`，业务层用 `src/design/primitives/` 的适配层包装 |
+| 样式 | Tailwind v4 + CSS 变量 | 布局用工具类；设计令牌仍在 `tokens.css`，shadcn 的语义变量指向我们的令牌 |
 | Tauri | 2.13 / Rust 1.100 | 桌面壳。VS Build Tools 2026 与 rustup 已就位，`npm run build:exe` 可出包 |
 
 ## 硬性约束
@@ -34,6 +36,8 @@ Windows 桌面小工具集合。常驻托盘、热键唤出、单窗口承载多
 10. **多窗口共享的数据必须先汇聚到模块级 store 再广播**，组件里不许直接读写 `localStorage`。便签已有多窗口场景，绕过 store 就会互相覆盖。
 11. **`scripts/*.ps1` 必须保持纯 ASCII。** Windows PowerShell 5.1 把无 BOM 的 UTF-8 当 ANSI 读，任何中文注释都会让脚本解析失败。
 12. **禁止用 Shell 做含中文的批量替换。** `Get-Content -Raw` 在 5.1 下按 ANSI 读，会把 UTF-8 注释写成乱码（本项目踩过一次，回滚了 5 个文件）。中文改动只用编辑工具。
+13. **交互组件优先用 shadcn**（`src/components/ui/`），业务层只写适配层（`src/design/primitives/`）保持对外 API 不变；不要给 shadcn 组件再叠一层既有 CSS 类，两套样式会互相覆盖。
+14. **主题色变量叫 `--brand`**，不要用 `--accent`——后者是 shadcn 的「悬停底色」，语义不同。
 
 ## 校验命令
 

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Switch } from '@/components/ui/switch';
 
 export interface ToggleProps {
   checked: boolean;
@@ -8,20 +9,16 @@ export interface ToggleProps {
   disabled?: boolean;
 }
 
+/** 适配层：对外是 Toggle/onChange，内部是 shadcn 的 Switch。 */
 export function Toggle({ checked, onChange, children, disabled = false }: ToggleProps) {
+  const control = <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} />;
+
+  if (!children) return control;
+
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      disabled={disabled}
-      className="tb-toggle"
-      onClick={() => onChange(!checked)}
-    >
-      <span className="tb-toggle__track" aria-hidden>
-        <span className="tb-toggle__knob" />
-      </span>
-      {children ? <span>{children}</span> : null}
-    </button>
+    <label className="flex cursor-pointer items-center gap-3 text-sm">
+      {control}
+      <span>{children}</span>
+    </label>
   );
 }

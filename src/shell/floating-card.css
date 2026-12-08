@@ -10,10 +10,10 @@
   padding: 18px;
 }
 
-/* fixed：浏览器里模拟的另一扇窗口 */
+/* fixed：浏览器里模拟的另一扇窗口。层级低于弹窗（50），否则遮罩盖不住浮窗 */
 .fc-float {
   position: fixed;
-  z-index: 60;
+  z-index: 40;
   padding: 18px;
 }
 

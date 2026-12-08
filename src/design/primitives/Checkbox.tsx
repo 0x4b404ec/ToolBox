@@ -1,5 +1,5 @@
-import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Checkbox as UiCheckbox } from '@/components/ui/checkbox';
 
 export interface CheckboxProps {
   checked: boolean;
@@ -8,21 +8,22 @@ export interface CheckboxProps {
   disabled?: boolean;
 }
 
-/** 用原生 input + 视觉隐藏，保留键盘和读屏能力；外观由相邻的 span 承担。 */
+/** 适配层：对外是 checked/onChange，内部是 shadcn（Radix）的 Checkbox。 */
 export function Checkbox({ checked, onChange, children, disabled = false }: CheckboxProps) {
+  const control = (
+    <UiCheckbox
+      checked={checked}
+      onCheckedChange={(next) => onChange(next === true)}
+      disabled={disabled}
+    />
+  );
+
+  if (!children) return control;
+
   return (
-    <label className="tb-check">
-      <input
-        type="checkbox"
-        className="tb-sr-only"
-        checked={checked}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-      <span className="tb-check__box" aria-hidden>
-        <Check size={13} strokeWidth={3} />
-      </span>
-      {children ? <span>{children}</span> : null}
+    <label className="flex cursor-pointer items-center gap-2 text-sm">
+      {control}
+      <span>{children}</span>
     </label>
   );
 }

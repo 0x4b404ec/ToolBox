@@ -55,7 +55,7 @@
 }
 
 .note-item[aria-current='true'] {
-  background: var(--accent-soft);
+  background: var(--brand-soft);
 }
 
 .note-item__top {

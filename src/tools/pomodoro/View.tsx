@@ -79,8 +79,8 @@ export default function PomodoroView() {
             <svg viewBox="0 0 200 200" className="pomo__ring" aria-hidden>
               <defs>
                 <linearGradient id="pomo-ring" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="var(--accent)" />
-                  <stop offset="100%" stopColor="var(--accent-hover)" />
+                  <stop offset="0%" stopColor="var(--brand)" />
+                  <stop offset="100%" stopColor="var(--brand-hover)" />
                 </linearGradient>
               </defs>
               <circle cx="100" cy="100" r={RING_RADIUS} fill="none" stroke="var(--surface-3)" strokeWidth="10" />

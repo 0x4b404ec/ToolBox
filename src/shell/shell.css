@@ -118,7 +118,7 @@ html[data-shell='desktop'] .app__backdrop {
 
 /* 选中项：主题色淡底 */
 .launcher__item[aria-selected='true'] {
-  background: var(--accent-soft);
+  background: var(--brand-soft);
 }
 
 .launcher__icon {
@@ -308,8 +308,8 @@ html[data-shell='desktop'] .app__backdrop {
 }
 
 .sidebar__item[aria-current='page'] {
-  color: var(--accent);
-  background: var(--accent-soft);
+  color: var(--brand);
+  background: var(--brand-soft);
   font-weight: 500;
 }
 
@@ -478,7 +478,7 @@ html[data-shell='desktop'] .app__backdrop {
 }
 
 .settings__accent[data-on] {
-  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--brand);
 }
 
 /* ─────────────────────────── 窄窗口降级 ─────────────────────────── */

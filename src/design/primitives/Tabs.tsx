@@ -1,3 +1,4 @@
+import { Tabs as UiTabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '../cn';
 
 export interface TabItem {
@@ -12,22 +13,17 @@ export interface TabsProps {
   className?: string;
 }
 
-/** 分段切换器。选中态用凸起表达，容器是凹陷，和 Toggle 同一套语言。 */
+/** 适配层：对外是 items/value/onChange，内部映射成 shadcn 的 Tabs 三件套。 */
 export function Tabs({ items, value, onChange, className }: TabsProps) {
   return (
-    <div className={cn('tb-tabs', className)} role="tablist">
-      {items.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          role="tab"
-          aria-selected={item.id === value}
-          className="tb-tabs__item"
-          onClick={() => onChange(item.id)}
-        >
-          {item.label}
-        </button>
-      ))}
-    </div>
+    <UiTabs value={value} onValueChange={onChange} className={cn('gap-0', className)}>
+      <TabsList>
+        {items.map((item) => (
+          <TabsTrigger key={item.id} value={item.id}>
+            {item.label}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </UiTabs>
   );
 }

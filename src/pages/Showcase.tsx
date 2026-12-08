@@ -67,8 +67,8 @@ const ACTIVITY = [
 ];
 
 const PALETTE = [
-  { label: 'Neutral', colors: ['#ffffff', '#f7f9f7', '#eef1ee', '#6b7280'] },
-  { label: 'Accent / 语义色', colors: ['#12b76a', '#2563eb', '#f79009', '#f04438'] },
+  { label: 'Neutral', colors: ['#ffffff', '#fafafa', '#f5f5f5', '#e5e5e5'] },
+  { label: 'Foreground / Primary', colors: ['#737373', '#404040', '#262626', '#171717'] },
 ];
 
 const ICONS = [
@@ -85,7 +85,7 @@ function AreaChart({
   values,
   id,
   className,
-  stroke = 'var(--accent)',
+  stroke = 'var(--brand)',
 }: {
   values: number[];
   id: string;
@@ -132,8 +132,8 @@ function BarChart({ values, id }: { values: number[]; id: string }) {
     <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="chart chart--bars" aria-hidden>
       <defs>
         <linearGradient id={id} x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.9" />
+          <stop offset="0%" stopColor="var(--brand)" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="var(--brand)" stopOpacity="0.9" />
         </linearGradient>
       </defs>
       {values.map((value, index) => {
@@ -162,8 +162,8 @@ function Donut({ percent, id }: { percent: number; id: string }) {
     <svg viewBox="0 0 40 40" className="chart chart--donut" aria-hidden>
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="var(--accent)" />
-          <stop offset="100%" stopColor="var(--accent-hover)" />
+          <stop offset="0%" stopColor="var(--brand)" />
+          <stop offset="100%" stopColor="var(--brand-hover)" />
         </linearGradient>
       </defs>
       <circle cx="20" cy="20" r={radius} fill="none" stroke="var(--surface-3)" strokeWidth="5" />
@@ -279,7 +279,7 @@ function PanelPreview({ active, onNavigate }: { active: string; onNavigate: (lab
             <BarChart values={[14, 26, 18, 32, 24, 40, 30]} id="spark-users" />
           </StatCard>
           <StatCard label="Sessions" value="8,560" icon={<User size={15} />} delta="+9.1% vs last month" deltaTone="up">
-            <AreaChart values={[8, 14, 12, 20, 17, 28, 25, 36]} id="spark-sessions" stroke="var(--accent)" className="chart--sm" />
+            <AreaChart values={[8, 14, 12, 20, 17, 28, 25, 36]} id="spark-sessions" stroke="var(--brand)" className="chart--sm" />
           </StatCard>
           <StatCard label="Bounce Rate" value="24.8%" icon={<TrendingUp size={15} />} delta="-3.1% vs last month" deltaTone="down">
             <div className="panel__donut">
@@ -352,12 +352,11 @@ export function Showcase() {
     <div className="sg">
       <header className="sg__head">
         <div>
-          <p className="sg__eyebrow">ToolBox · Design System v0.3</p>
-          <h1 className="sg__title">极简主义风格指南</h1>
+          <p className="sg__eyebrow">ToolBox · Design System v0.4</p>
+          <h1 className="sg__title">shadcn/ui 组件规范</h1>
           <p className="sg__lead">
-            白底、黑字、灰色辅助、单一蓝色点缀。层级只靠 1px 描边和极浅灰分区，
-            阴影只留给浮层与窗口。这一页是验收物：下面每个控件都直接消费
-            <code>tokens.css</code> 中的变量，没有一处字面色值。
+            组件与色板全部来自 shadcn/ui 默认主题（neutral）。主色、圆角、描边都走它的语义变量，
+            我们只保留了一个可选的强调色开关。这一页是验收物：下面每个控件都是 shadcn 的原始实现。
           </p>
         </div>
         <Tabs

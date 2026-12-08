@@ -1,100 +1,43 @@
-# 界面规范：极简 + 主题色
+# 界面规范：shadcn/ui
 
-解决一个问题：白底、灰阶、无阴影的纯平界面，同时让强调色可换。
-所有实现集中在 `src/styles/tokens.css` 与 `src/design/primitives/`，本文件是它们的契约。
+组件的形状、颜色、圆角、间距全部由 **shadcn/ui 默认主题**决定。我们不再维护自己的色板与控件样式。
 
-## 原则
+## 组件从哪来
 
-1. **全站不用阴影。** 卡片之间的层次只靠 1px 描边与极浅的背景差；弹窗、浮窗也一样。
-2. **主操作使用主题色实心按钮**，次操作用白底描边。一屏只放一个主操作。
-3. **主题色只用于强调**：主按钮、选中态、图标底、数据高亮、链接。正文与背景永远是灰阶。
-4. **圆角小**：按钮 6px、卡片 10px、大容器 12px。大圆角会削弱工具感。
-
-## 令牌
-
-唯一来源 `src/styles/tokens.css`。组件里禁止出现字面色值、字面圆角、字面阴影。
-
-| 令牌 | 值 | 用途 |
-| --- | --- | --- |
-| `--bg` | `#f5f7f5` | 页面底（带一点冷绿调） |
-| `--surface` | `#ffffff` | 卡片、浮层 |
-| `--surface-2` | `#f7f9f7` | 侧栏、次级容器 |
-| `--surface-3` | `#eef1ee` | 输入区底、禁用底 |
-| `--surface-hover` / `--surface-active` | `rgba(17,24,39,.035)` / `.06` | 悬停 / 按压 |
-| `--border` / `--border-strong` | `#ecf0ec` / `#e1e6e1` | 分区线 / 控件边 |
-| `--text-1` | `#111827` | 标题与正文 |
-| `--text-2` | `#6b7280` | 次要信息 |
-| `--text-3` | `#9ca3af` | 提示与占位，**禁止承载正文** |
-| `--accent` | 随主题 | 主按钮、选中态、数据高亮 |
-| `--accent-soft` / `--accent-soft-strong` | 主题色 10% / 16% | 选中底、图标底 |
-| `--primary` | `var(--accent)` | 主按钮，间接引用主题色 |
-| `--shadow-*` | `none` | 全站不使用 |
-| `--r-sm` / `--r-md` / `--r-lg` | 6 / 10 / 12px | 控件 / 卡片 / 大容器 |
-
-## 主题色
-
-主题色不是「换一套皮肤」，只换强调色一组的变量，其余令牌（灰阶、圆角、间距）一律不动。
-
-| 档位 | `data-accent` | 色值 |
-| --- | --- | --- |
-| 绿（默认） | `green` | `#12b76a` |
-| 蓝 | `blue` | `#2563eb` |
-| 紫 | `violet` | `#7c3aed` |
-| 琥珀 | `amber` | `#d97706` |
-| 玫红 | `rose` | `#e11d48` |
-
-实现分三步，缺一步就会闪或不同步：
-
-1. `tokens.css` 里 `html[data-accent='xxx']` 覆盖 `--accent` / `--accent-hover` / `--accent-press` / `--accent-soft` / `--accent-soft-strong`
-2. `services/theme.ts` 负责读写 localStorage 并给 `<html>` 打 `data-accent`
-3. `main.tsx` 在 `createRoot` **之前**调用 `bootstrapAccent()`，避免先渲染默认绿再跳色
-
-`--primary` 通过 `var(--accent)` 间接引用，所以按钮颜色跟着主题走，不需要在每个组件里判断主题。
-
-## 分层
-
-`.tb-elev-*` 类名沿用旧的，语义是「填充 + 描边」：
-
-| 类 | 含义 |
+| 位置 | 作用 |
 | --- | --- |
-| `tb-elev-raised-1` | 白底 + 描边（卡片默认） |
-| `tb-elev-raised-2` | 白底 + 描边（浮层，同样没有投影） |
-| `tb-elev-inset` | `--surface-2` + 描边（输入区、侧栏） |
-| `tb-elev-flat` | 无填充无描边 |
-| `tb-elev-list` | 全透明，靠 hover / 选中态 |
+| `src/components/ui/` | shadcn 组件源码（复制进项目，可直接改）。**唯一的组件实现** |
+| `src/design/primitives/` | 适配层：保持我们既有的 API（`variant="primary"` 等），内部调用 shadcn |
+| `src/styles/app.css` | Tailwind 引入 + shadcn 主题变量（neutral） |
+| `src/styles/tokens.css` | **兼容层**：把 `--surface` / `--text-1` 这些旧名字指向 shadcn 变量，供 shell 与工具页的手写 CSS 使用 |
 
-## 四条硬性规则
+业务代码（`src/tools/*`、`src/shell/*`）只 import `design/primitives`，不直接碰 `components/ui`。这样以后换组件库只改适配层。
 
-1. **不加阴影。** 包括弹窗和浮窗。层次不够就加描边或拉开背景差，不要退回投影。
-2. **选中态 = `--accent-soft` 底 + `--accent` 文字。** 不做左侧色条，也不做整块实色填充。
-3. **焦点环 2px 深色 + 1px 间距。** 不用主题色做焦点环——它在主题色按钮上会消失。
-4. **主题色之外不引入第二种彩色。** 语义色（成功/警告/危险）只在状态提示里出现。
+## 主题
 
-## 组件
+默认是 shadcn 的 neutral：`--primary` 接近黑，没有任何彩色。
 
-| 组件 | 形态 |
-| --- | --- |
-| `Button` | 32px 高、6px 圆角。primary 主题色实心，secondary 白底描边，tertiary 纯文字 |
-| `Input` / `Textarea` / `Select` | 白底 + 描边，聚焦时描边变 `--text-1` |
-| `Toggle` | 40×20，打开态主题色 |
-| `Checkbox` / `Radio` | 20px，选中主题色 |
-| `Tabs` | 分段器：容器描边 + `--surface-2` 底，选中项白底 |
-| `Card` | 白底 + 描边，10px 圆角，无投影 |
-| `Modal` | 纯色遮罩 `rgba(17,17,17,.4)`，面板白底 + 描边 |
-| `StatCard` | 图标 `--accent-soft` 底 + 主题色图标 |
-| `EmptyState` | 48px 图标块，`--accent-soft` 底 |
+主题色是**可选项**，通过 `html[data-accent]` 覆盖 `--primary` 一组变量（绿/蓝/紫/琥珀/玫红），设置页可切换。选「默认」时移除该属性，回到 shadcn 原样。
 
-## 窗口与浮窗
+因为 shadcn 组件全部用 `bg-primary` / `text-primary` 这类语义类，换主色不需要动任何组件。
 
-- 桌面端 `.frame` 的留白与圆角在 `data-shell="desktop"` 下全部取消，窗口铺满客户区
-- 浮窗卡片 10px 圆角 + 1px 描边，**不加投影**；18px 留白保留，避免内容贴边
+## 三条约束
 
-## 暗色模式
+1. **不要给 shadcn 组件叠加自定义 CSS 类**。两套样式会互相覆盖，谁赢取决于构建顺序，最后没人说得清。要改样式就改 `src/components/ui/` 里的源码。
+2. **不要自造控件**。需要新控件先 `npx shadcn@latest add <name>`，Radix 的无障碍与键盘行为不值得自己重新实现一遍。
+3. **布局可以用手写 CSS，但只用兼容层的令牌**。颜色、圆角、阴影不许写死。
 
-未做。令牌已分组，加一套 `prefers-color-scheme: dark` 覆盖即可：底色 `#0f1210`、表面 `#161a17`、描边 `rgba(255,255,255,.08)`、文字反相、主题色提亮一档。
+## 与 shadcn 默认值的差异
 
-## 验收
+只有两处刻意覆盖：
 
-1. 截图后转灰度，信息层级仍然清晰（无阴影风格的正确性很大程度体现在灰度里）
-2. 换主题色后，除强调元素外看不出任何变化
-3. 只用键盘走一遍，焦点环每一步可见
+- `[data-slot='dialog-content']` 去掉 `shadow-lg`（纯平）
+- 遮罩保持 shadcn 的 `bg-black/50`
+
+其余（按钮高度、输入框描边、focus ring、卡片圆角）全部保持 shadcn 原样。
+
+## 尚未迁移
+
+`Input` / `Textarea` / `Select` / `Radio` 仍是原生实现，只是颜色跟着兼容层走。它们的 API 带插槽与分组语义，换成 Radix 版本需要改所有调用点，排在下一轮。
+
+`src/design/primitives/primitives.css` 里还残留着已被替换控件的旧样式（`.tb-btn`、`.tb-tabs`、`.tb-badge` 等），已不再被引用，下一轮一并删除。

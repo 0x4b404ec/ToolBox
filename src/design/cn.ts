@@ -1,7 +1,5 @@
 /**
- * 拼接 className，过滤掉 false / null / undefined。
- * 只做这一件事：不引入 clsx/tailwind-merge，避免为一行逻辑加依赖。
+ * 兼容旧引用：原语层内部一直从 `design/cn` 取，
+ * 现在实现换成 shadcn 的 clsx + tailwind-merge 版本。
  */
-export function cn(...parts: Array<string | false | null | undefined>): string {
-  return parts.filter(Boolean).join(' ');
-}
+export { cn } from '../lib/utils';

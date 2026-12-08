@@ -196,7 +196,7 @@
   font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-invert);
-  background: var(--accent);
+  background: var(--brand);
 }
 
 .panel__main {
@@ -397,7 +397,7 @@
 }
 
 .swatch__chip--cool {
-  background: var(--accent);
+  background: var(--brand);
 }
 
 .swatch__chip--brand {
