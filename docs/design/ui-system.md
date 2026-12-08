@@ -33,6 +33,8 @@
 
 - **按钮与输入框是胶囊形**：`rounded-full`，输入框高度 40，按钮 40/32。这是设计稿的形态，shadcn 默认是 `rounded-md`
 - **图标按钮**用 `variant="outline"` + `rounded-2xl`（带描边的圆角方块，不是透明按钮）
+- **按钮变体**：`primary` 黑底白字、`secondary` 浅灰填充、`tertiary` 纯文字、`destructive` 浅红底红字（覆盖 shadcn 默认的实心红——删除动作不该比主操作更抢眼）
+- **Select** 下拉支持 `label` 分组标题，结构是 Group + Label + Item
 - `[data-slot='dialog-content']` 去掉 `shadow-lg`（纯平）
 
 其余（描边色、focus ring、hover 行为、卡片圆角）全部保持 shadcn 原样。
