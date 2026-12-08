@@ -64,6 +64,11 @@ function TitleBar({ desktop }: { desktop: boolean }) {
   );
 }
 
+export interface AppShellProps {
+  /** 启动时直接进入某个工具，供外部唤起使用（例如桌面右键「新建便签」） */
+  initialToolId?: string;
+}
+
 /**
  * 外壳：一个窗口的三种状态。
  *
@@ -71,9 +76,9 @@ function TitleBar({ desktop }: { desktop: boolean }) {
  * tool 里按 Esc 回到 launcher 而不是直接隐藏，因为「换一个工具」是这套界面的主循环。
  * 再按一次 Esc 才隐藏到托盘（桌面端）。
  */
-export function AppShell() {
-  const [mode, setMode] = useState<WindowMode>('launcher');
-  const [activeToolId, setActiveToolId] = useState<string | null>(null);
+export function AppShell({ initialToolId }: AppShellProps) {
+  const [mode, setMode] = useState<WindowMode>(initialToolId ? 'tool' : 'launcher');
+  const [activeToolId, setActiveToolId] = useState<string | null>(initialToolId ?? null);
   const [recentIds, setRecentIds] = useState<string[]>(() => readJson<string[]>(RECENT_KEY, []));
 
   const desktop = isDesktop();

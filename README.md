@@ -27,6 +27,7 @@ npm run typecheck  # 只做类型检查
 - `src/design/` —— 设计令牌与 14 个基础原语，视觉的唯一来源
 - `src/tools/` —— 各工具目录；`wip/` 是占位视图，`settings/` 是设置页
 - `src/services/` —— 唯一允许接触桌面能力的地方（窗口、热键、持久化）
+- `scripts/` —— 安装期系统集成脚本，目前是桌面右键菜单的注册与卸载
 - `src/pages/` —— 设计系统验收页，作为工具挂在注册表里
 - `src/styles/` —— 令牌与全局基线样式
 - `docs/` —— 设计与架构文档，入口是 `docs/README.md`

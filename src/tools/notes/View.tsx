@@ -22,6 +22,7 @@ export default function NotesView() {
 
   const editorRef = useRef<HTMLTextAreaElement>(null);
   const focusPending = useRef(false);
+  const [focusTick, setFocusTick] = useState(0);
 
   const selected = notes.find((note) => note.id === selectedId) ?? null;
   const deleteNote = deleteTarget ? (notes.find((note) => note.id === deleteTarget) ?? null) : null;
@@ -30,7 +31,8 @@ export default function NotesView() {
     if (!focusPending.current) return;
     focusPending.current = false;
     editorRef.current?.focus();
-  }, [selectedId]);
+    // focusTick 是为了「复用已有空白便签」这种 selectedId 没变化的情况也能重新聚焦
+  }, [selectedId, focusTick]);
 
   const visible = useMemo(() => {
     const keyword = query.trim().toLowerCase();
@@ -42,7 +44,25 @@ export default function NotesView() {
     const id = createNote();
     setSelectedId(id);
     focusPending.current = true;
+    setFocusTick((tick) => tick + 1);
   };
+
+  /**
+   * 外部唤起：桌面右键菜单用 `ToolBox.exe --new-note` 启动，
+   * Rust 侧把它转成 `?new-note=1` 加载前端（见 docs/design/app-shell.md）。
+   * 浏览器里直接访问 `?new-note=1` 即可验证。
+   */
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has('new-note')) return;
+
+    // 处理完立刻摘掉参数，否则刷新一次就多建一条
+    url.searchParams.delete('new-note');
+    window.history.replaceState({}, '', `${url.pathname}${url.search}`);
+
+    handleCreate();
+    // 只在挂载时执行一次
+  }, []);
 
   const confirmDelete = () => {
     if (!deleteTarget) return;

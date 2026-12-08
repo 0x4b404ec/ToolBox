@@ -30,6 +30,7 @@ Windows 桌面小工具集合。常驻托盘、热键唤出、单窗口承载多
 7. **桌面能力必须经 `src/services/` 且先用 `isDesktop()` 门禁。** 直接在组件里 `import('@tauri-apps/api/...')` 执行，会让浏览器预览整页崩掉。
 8. **工具的懒加载组件必须按 id 缓存**（见 `AppShell.tsx` 的 `lazyCache`）。在 render 里直接调 `lazy()` 会导致每次重渲染都重挂载工具视图。
 9. **多窗口共享的数据必须先汇聚到模块级 store 再广播**，组件里不许直接读写 `localStorage`。便签已有多窗口场景，绕过 store 就会互相覆盖。
+10. **`scripts/*.ps1` 必须保持纯 ASCII。** Windows PowerShell 5.1 把无 BOM 的 UTF-8 当 ANSI 读，任何中文注释都会让脚本解析失败。
 
 ## 校验命令
 
