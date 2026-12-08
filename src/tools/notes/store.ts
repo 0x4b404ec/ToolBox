@@ -43,6 +43,8 @@ export interface Note {
   color: string | null;
   /** 折叠后只留标题栏，像 macOS 便签卷起来那样 */
   collapsed: boolean;
+  /** 移到回收站的时间；null 表示还在正常列表 */
+  deletedAt: number | null;
   /** 浮窗位置与尺寸，null 表示尚未定位 */
   bounds: NoteBounds | null;
   createdAt: number;
@@ -104,6 +106,7 @@ function normalizeNotes(value: unknown): Note[] {
       opacity: normalizeOpacity(item.opacity),
       color: normalizeNoteColor(item.color),
       collapsed: item.collapsed === true,
+      deletedAt: typeof item.deletedAt === 'number' && Number.isFinite(item.deletedAt) ? item.deletedAt : null,
       bounds: normalizeBounds(item.bounds),
       createdAt: typeof item.createdAt === 'number' ? item.createdAt : now,
       updatedAt: typeof item.updatedAt === 'number' ? item.updatedAt : now,
@@ -247,6 +250,7 @@ export function createFloatingNote(
     opacity: 1,
     color: normalizeNoteColor(options.color),
     collapsed: false,
+    deletedAt: null,
     bounds,
     createdAt: now,
     updatedAt: now,
@@ -321,6 +325,34 @@ export function setFloating(id: string, floating: boolean): void {
   }
 }
 
+/** 软删除：进回收站，保留正文、颜色与置顶状态；浮窗立即关闭 */
+export function trashNote(id: string): void {
+  const note = state.find((item) => item.id === id);
+  if (!note || note.deletedAt !== null) return;
+
+  if (note.floating) void hideFloatingWindow('note', id);
+
+  commit(
+    state.map((item) =>
+      item.id === id ? { ...item, deletedAt: Date.now(), floating: false } : item,
+    ),
+  );
+}
+
+/** 从回收站恢复；不自动重新浮出，避免恢复便签时突然弹窗 */
+export function restoreNote(id: string): void {
+  commit(
+    state.map((item) =>
+      item.id === id && item.deletedAt !== null ? { ...item, deletedAt: null } : item,
+    ),
+  );
+}
+
+/** 清空回收站：只删已标记 deletedAt 的便签，一次 commit 避免逐条广播 */
+export function emptyTrash(): void {
+  commit(state.filter((note) => note.deletedAt === null));
+}
+
 export function removeNote(id: string): void {
   const note = state.find((item) => item.id === id);
   if (note?.floating) void hideFloatingWindow('note', id);
@@ -329,7 +361,7 @@ export function removeNote(id: string): void {
 
 /** 启动时把上次浮在桌面的便签重新拉起来；浏览器里由 NoteFloatLayer 按标记直接渲染 */
 export function restoreFloatingWindows(): void {
-  const floating = state.filter((note) => note.floating);
+  const floating = state.filter((note) => note.floating && note.deletedAt === null);
   if (floating.length === 0) return;
 
   void restoreWindows(

@@ -1,4 +1,4 @@
-import { MonitorDown, MonitorUp, Pin, Plus, Search, Trash2 } from 'lucide-react';
+import { MonitorDown, MonitorUp, Pin, Plus, RotateCcw, Search, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Button, Card, EmptyState, IconButton, Input, Modal, Textarea } from '../../design/primitives';
 import { focusFloatingWindow } from '../../services/floatingWindow';
@@ -6,25 +6,43 @@ import { ToolLayout } from '../../shell/ToolLayout';
 import { formatUpdated, notePreview, noteTitle } from './format';
 import {
   createFloatingNote,
+  emptyTrash,
   getSnapshot,
   removeNote,
+  restoreNote,
   setFloating,
   subscribe,
   togglePinned,
+  trashNote,
   updateBody,
 } from './store';
 import './notes.css';
 
 export default function NotesView() {
   const notes = useSyncExternalStore(subscribe, getSnapshot);
-  const [selectedId, setSelectedId] = useState<string | null>(() => notes[0]?.id ?? null);
+  const [selectedId, setSelectedId] = useState<string | null>(() => {
+    const first = notes.find((note) => note.deletedAt === null);
+    return first?.id ?? null;
+  });
   const [query, setQuery] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
+  const [trashOpen, setTrashOpen] = useState(false);
+  const [purgeTarget, setPurgeTarget] = useState<string | null>(null);
+  const [emptyConfirm, setEmptyConfirm] = useState(false);
 
   const editorRef = useRef<HTMLTextAreaElement>(null);
   const focusPending = useRef(false);
 
-  const selected = notes.find((note) => note.id === selectedId) ?? null;
+  const activeNotes = useMemo(() => notes.filter((note) => note.deletedAt === null), [notes]);
+  const deletedNotes = useMemo(
+    () =>
+      notes
+        .filter((note) => note.deletedAt !== null)
+        .sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0)),
+    [notes],
+  );
+
+  const selected = activeNotes.find((note) => note.id === selectedId) ?? null;
   const deleteNote = deleteTarget ? (notes.find((note) => note.id === deleteTarget) ?? null) : null;
 
   useEffect(() => {
@@ -35,9 +53,9 @@ export default function NotesView() {
 
   const visible = useMemo(() => {
     const keyword = query.trim().toLowerCase();
-    if (!keyword) return notes;
-    return notes.filter((note) => note.body.toLowerCase().includes(keyword));
-  }, [notes, query]);
+    if (!keyword) return activeNotes;
+    return activeNotes.filter((note) => note.body.toLowerCase().includes(keyword));
+  }, [activeNotes, query]);
 
   const selectNote = (id: string) => {
     setSelectedId(id);
@@ -56,10 +74,31 @@ export default function NotesView() {
   const confirmDelete = () => {
     if (!deleteTarget) return;
 
-    const remaining = notes.filter((note) => note.id !== deleteTarget);
-    removeNote(deleteTarget);
+    const remaining = activeNotes.filter((note) => note.id !== deleteTarget);
+    trashNote(deleteTarget);
     if (selectedId === deleteTarget) setSelectedId(remaining[0]?.id ?? null);
     setDeleteTarget(null);
+  };
+
+  const closeTrash = () => {
+    setTrashOpen(false);
+    setPurgeTarget(null);
+    setEmptyConfirm(false);
+  };
+
+  const handleRestore = (id: string) => {
+    restoreNote(id);
+    setSelectedId(id);
+  };
+
+  const handlePurge = (id: string) => {
+    removeNote(id);
+    setPurgeTarget(null);
+  };
+
+  const handleEmptyTrash = () => {
+    emptyTrash();
+    setEmptyConfirm(false);
   };
 
   return (
@@ -67,10 +106,24 @@ export default function NotesView() {
       title="快捷便签"
       description="第一行自动成为标题，输入即保存。浮到桌面后可独立成窗，长期贴在屏幕上。"
       actions={
-        <Button variant="primary" size="sm" onClick={handleCreate}>
-          <Plus size={14} aria-hidden />
-          新建
-        </Button>
+        <>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              setPurgeTarget(null);
+              setEmptyConfirm(false);
+              setTrashOpen(true);
+            }}
+          >
+            <Trash2 size={14} aria-hidden />
+            回收站{deletedNotes.length > 0 ? `（${deletedNotes.length}）` : ''}
+          </Button>
+          <Button variant="primary" size="sm" onClick={handleCreate}>
+            <Plus size={14} aria-hidden />
+            新建
+          </Button>
+        </>
       }
     >
       <div className="notes">
@@ -201,15 +254,91 @@ export default function NotesView() {
               取消
             </Button>
             <Button variant="destructive" onClick={confirmDelete}>
-              删除
+              移到回收站
             </Button>
           </>
         }
       >
         <p className="notes__confirm">
-          「{deleteNote ? noteTitle(deleteNote) : ''}」将被永久删除，本工具没有回收站。
+          「{deleteNote ? noteTitle(deleteNote) : ''}」将移到回收站，可以随时恢复。
           {deleteNote?.floating ? ' 桌面上的浮窗会一起关闭。' : ''}
         </p>
+      </Modal>
+
+      <Modal
+        open={trashOpen}
+        onClose={closeTrash}
+        title={`回收站${deletedNotes.length > 0 ? `（${deletedNotes.length}）` : ''}`}
+        footer={
+          deletedNotes.length === 0 ? (
+            <Button variant="tertiary" onClick={closeTrash}>
+              关闭
+            </Button>
+          ) : emptyConfirm ? (
+            <>
+              <span className="notes__trash-ask">确认清空 {deletedNotes.length} 张便签？</span>
+              <Button variant="tertiary" onClick={() => setEmptyConfirm(false)}>
+                取消
+              </Button>
+              <Button variant="destructive" onClick={handleEmptyTrash}>
+                确认清空
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button variant="tertiary" onClick={closeTrash}>
+                关闭
+              </Button>
+              <Button variant="destructive" onClick={() => setEmptyConfirm(true)}>
+                清空回收站
+              </Button>
+            </>
+          )
+        }
+      >
+        {deletedNotes.length === 0 ? (
+          <p className="notes__trash-empty">回收站是空的。</p>
+        ) : (
+          <ul className="notes__trash">
+            {deletedNotes.map((note) => (
+              <li key={note.id} className="notes__trash-item">
+                <div className="notes__trash-info">
+                  <strong>{noteTitle(note)}</strong>
+                  <span>
+                    删除于 {formatUpdated(note.deletedAt ?? note.updatedAt)} ·{' '}
+                    {notePreview(note) || '空白便签'}
+                  </span>
+                </div>
+
+                {purgeTarget === note.id ? (
+                  <div className="notes__trash-actions">
+                    <span className="notes__trash-ask">永久删除？</span>
+                    <Button variant="destructive" size="sm" onClick={() => handlePurge(note.id)}>
+                      确认
+                    </Button>
+                    <Button variant="tertiary" size="sm" onClick={() => setPurgeTarget(null)}>
+                      取消
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="notes__trash-actions">
+                    <Button variant="secondary" size="sm" onClick={() => handleRestore(note.id)}>
+                      <RotateCcw size={13} aria-hidden />
+                      恢复
+                    </Button>
+                    <IconButton
+                      label="永久删除"
+                      size="sm"
+                      onClick={() => setPurgeTarget(note.id)}
+                    >
+                      <Trash2 size={15} />
+                    </IconButton>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </Modal>
     </ToolLayout>
   );

@@ -170,6 +170,76 @@
   line-height: 1.6;
 }
 
+/* ─────────────────────────── 回收站 ─────────────────────────── */
+
+.notes__trash {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.notes__trash-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+
+.notes__trash-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.notes__trash-info strong {
+  min-width: 0;
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notes__trash-info span {
+  color: var(--text-3);
+  font-size: var(--fs-tiny);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notes__trash-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: none;
+}
+
+.notes__trash-ask {
+  color: var(--danger-text);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+.notes__trash-empty {
+  margin: 0;
+  padding: var(--s-6);
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
 @media (max-width: 820px) {
   .notes {
     grid-template-columns: minmax(0, 1fr);

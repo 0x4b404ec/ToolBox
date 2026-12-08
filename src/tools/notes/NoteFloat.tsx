@@ -32,7 +32,7 @@ const NOTE_MAX = { width: 620, height: 620 };
  */
 export function NoteFloatLayer() {
   const notes = useSyncExternalStore(subscribe, getSnapshot);
-  const floating = notes.filter((note) => note.floating);
+  const floating = notes.filter((note) => note.floating && note.deletedAt === null);
   const ids = floating.map((note) => note.id);
   const idKey = ids.join('|');
   const [stack, setStack] = useState<string[]>([]);

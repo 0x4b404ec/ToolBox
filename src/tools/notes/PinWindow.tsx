@@ -42,7 +42,7 @@ export function NotePinWindow({ id }: { id: string }) {
     (bounds) => setBounds(id, bounds),
   );
 
-  if (!note) {
+  if (!note || note.deletedAt !== null) {
     return (
       <div className="fc-window">
         <div className="fc__card fc__card--missing">这张便签已被删除</div>
