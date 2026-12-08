@@ -2,6 +2,7 @@ import { isDesktop } from '../../services/desktop';
 import {
   hideNoteWindow,
   restoreNoteWindows,
+  setNoteWindowCollapsed,
   setNoteWindowOnTop,
   showNoteWindow,
 } from '../../services/noteWindow';
@@ -32,6 +33,8 @@ export interface Note {
   alwaysOnTop: boolean;
   /** 浮窗不透明度，1 为完全不透明 */
   opacity: number;
+  /** 折叠后只留标题栏，像 macOS 便签卷起来那样 */
+  collapsed: boolean;
   /** 浮窗位置与尺寸，null 表示尚未定位 */
   bounds: NoteBounds | null;
   createdAt: number;
@@ -87,6 +90,7 @@ function normalizeNotes(value: unknown): Note[] {
       // 浮窗默认置顶：用户把便签钉到桌面，意图就是别被盖住
       alwaysOnTop: item.alwaysOnTop !== false,
       opacity: normalizeOpacity(item.opacity),
+      collapsed: item.collapsed === true,
       bounds: normalizeBounds(item.bounds),
       createdAt: typeof item.createdAt === 'number' ? item.createdAt : now,
       updatedAt: typeof item.updatedAt === 'number' ? item.updatedAt : now,
@@ -206,6 +210,7 @@ export function createNote(): string {
     floating: false,
     alwaysOnTop: true,
     opacity: 1,
+    collapsed: false,
     bounds: null,
     createdAt: now,
     updatedAt: now,
@@ -242,6 +247,20 @@ export function cycleOpacity(id: string): void {
   const next = OPACITY_STEPS[(index + 1) % OPACITY_STEPS.length];
 
   commit(state.map((item) => (item.id === id ? { ...item, opacity: next } : item)));
+}
+
+/**
+ * 折叠 / 展开。
+ * 桌面端必须同时把真实窗口缩到标题栏高度：窗口是透明的，
+ * 留着原来那么大的透明区域会把底下桌面的点击全挡住。
+ */
+export function toggleCollapsed(id: string): void {
+  const note = state.find((item) => item.id === id);
+  if (!note) return;
+
+  const collapsed = !note.collapsed;
+  commit(state.map((item) => (item.id === id ? { ...item, collapsed } : item)));
+  void setNoteWindowCollapsed(id, collapsed, note.bounds);
 }
 
 export function setFloating(id: string, floating: boolean): void {

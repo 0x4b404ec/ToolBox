@@ -184,6 +184,7 @@
 }
 
 .note-window__card {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -222,10 +223,16 @@
   cursor: grabbing;
 }
 
-/* 拖动带单独占位：挂在按钮容器上会吞掉按钮的点击 */
-.note-window__drag {
+/* 标题同时是拖动区：flex:1 让空白部分也可拖 */
+.note-window__title {
   flex: 1;
-  align-self: stretch;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .note-window__time {
@@ -292,6 +299,37 @@
 .note-float {
   position: fixed;
   z-index: 60;
+  /* 与真实窗口一致：外层留 18px 承载阴影，卡片本身才是便签 */
+  padding: 18px;
+}
+
+/* 右下角缩放热区。真实窗口交给系统处理，这里由 pointer 事件驱动 */
+.note-window__resize {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.note-window__resize::after {
+  content: '';
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--text-3);
+  border-bottom: 2px solid var(--text-3);
+  border-bottom-right-radius: 3px;
+  opacity: 0.45;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.note-window__resize:hover::after {
+  opacity: 0.9;
 }
 
 .note-item__float {
