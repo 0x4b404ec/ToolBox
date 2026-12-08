@@ -106,3 +106,17 @@ html[data-accent='rose'] {
 [data-slot='dialog-content'] {
   box-shadow: none;
 }
+
+/* Tailwind v4 把 border 的默认色改成了 currentColor（v3 是 gray-200），
+   于是所有只写 `border` 没写颜色的地方都会变成近黑色描边——
+   弹窗、下拉、Tabs 容器都中招。这里恢复「默认描边用令牌色」的行为，
+   显式指定过颜色的（border-input / border-destructive 等）仍然优先。 */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--border);
+  }
+}
