@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from 'react';
+import { Textarea as UiTextarea } from '@/components/ui/textarea';
 import { cn } from '../cn';
 
 export interface TextareaProps extends ComponentPropsWithRef<'textarea'> {
@@ -6,6 +7,7 @@ export interface TextareaProps extends ComponentPropsWithRef<'textarea'> {
   mono?: boolean;
 }
 
-export function Textarea({ mono = false, className, ref, ...rest }: TextareaProps) {
-  return <textarea ref={ref} className={cn('tb-textarea', mono && 'tb-textarea--mono', className)} {...rest} />;
+/** 适配层：组件本体是 shadcn 的 Textarea，只多一个等宽字体开关。 */
+export function Textarea({ mono = false, className, ...rest }: TextareaProps) {
+  return <UiTextarea className={cn(mono && 'font-mono text-sm', className)} {...rest} />;
 }

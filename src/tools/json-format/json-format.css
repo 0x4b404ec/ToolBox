@@ -45,10 +45,7 @@
 }
 
 .json__indent {
-  width: 96px;
-  height: 34px;
-  border-radius: var(--r-xs);
-  font-size: var(--fs-xs);
+  width: 108px;
 }
 
 .json__input {

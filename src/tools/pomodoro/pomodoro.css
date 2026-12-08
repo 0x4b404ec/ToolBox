@@ -122,15 +122,6 @@
   color: var(--text-3);
 }
 
-.pomo__num {
-  height: 38px;
-  padding: 0 var(--s-2);
-}
-
-.pomo__num .tb-field__input {
-  font-variant-numeric: tabular-nums;
-}
-
 .pomo__row {
   display: flex;
   align-items: center;

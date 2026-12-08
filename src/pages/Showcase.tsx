@@ -37,7 +37,8 @@ import {
   IconButton,
   Input,
   Modal,
-  Radio,
+  RadioGroup,
+  RadioGroupItem,
   Select,
   StatCard,
   Tabs,
@@ -292,7 +293,7 @@ function PanelPreview({ active, onNavigate }: { active: string; onNavigate: (lab
           <Card className="panel__chart">
             <div className="panel__chart-head">
               <h4>Revenue Overview</h4>
-              <Select defaultValue="month" aria-label="统计范围" className="panel__range">
+              <Select defaultValue="month" ariaLabel="统计范围" className="panel__range">
                 <option value="month">This Month</option>
                 <option value="quarter">This Quarter</option>
               </Select>
@@ -455,7 +456,7 @@ export function Showcase() {
           <Demo title="Input / Select / Textarea">
             <Input placeholder="搜索工具或命令" leading={<Search size={16} aria-hidden />} />
             <Input placeholder="name@example.com" invalid defaultValue="不是邮箱" />
-            <Select defaultValue="all" aria-label="分类">
+            <Select defaultValue="all" ariaLabel="分类">
               <option value="all">全部工具</option>
               <option value="dev">开发者</option>
               <option value="system">系统</option>
@@ -483,12 +484,16 @@ export function Showcase() {
               正则测试器
             </Checkbox>
             <hr className="tb-divider" />
-            <Radio name="demo-radio" checked={radio === 'standard'} onChange={() => setRadio('standard')}>
-              标准版
-            </Radio>
-            <Radio name="demo-radio" checked={radio === 'portable'} onChange={() => setRadio('portable')}>
-              便携版
-            </Radio>
+            <RadioGroup value={radio} onValueChange={setRadio}>
+              <label className="flex items-center gap-2 text-sm">
+                <RadioGroupItem value="standard" />
+                标准版
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <RadioGroupItem value="portable" />
+                便携版
+              </label>
+            </RadioGroup>
           </Demo>
 
           <Demo title="Tabs / Badge">

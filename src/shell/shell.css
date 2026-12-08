@@ -80,13 +80,6 @@ html[data-shell='desktop'] .app__backdrop {
 
 .launcher__search {
   flex: none;
-  height: 52px;
-  padding: 0 var(--s-4);
-  border-radius: var(--r-md);
-}
-
-.launcher__search .tb-field__input {
-  font-size: 15px;
 }
 
 .launcher__hint {

@@ -320,8 +320,8 @@ export default function GanttView() {
             />
             <Select
               value={memberForm.role}
-              onChange={(event) => setMemberForm({ ...memberForm, role: event.target.value as MemberRole })}
-              aria-label="角色"
+              onValueChange={(value) => setMemberForm({ ...memberForm, role: value as MemberRole })}
+              ariaLabel="角色"
             >
               {(Object.keys(MEMBER_ROLE_LABEL) as MemberRole[]).map((role) => (
                 <option key={role} value={role}>

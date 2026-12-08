@@ -161,8 +161,8 @@ export default function JsonFormatView() {
             <div className="json__tools">
               <Select
                 value={indent}
-                onChange={(event) => setIndent(event.target.value as Indent)}
-                aria-label="缩进"
+                onValueChange={(value) => setIndent(value as Indent)}
+                ariaLabel="缩进"
                 className="json__indent"
               >
                 <option value="2">2 空格</option>

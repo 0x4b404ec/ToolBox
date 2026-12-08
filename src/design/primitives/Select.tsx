@@ -1,27 +1,63 @@
-import { ChevronDown } from 'lucide-react';
-import type { SelectHTMLAttributes } from 'react';
+import { Children, isValidElement, type ReactElement, type ReactNode } from 'react';
+import {
+  Select as UiSelect,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { cn } from '../cn';
 
-export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
-  invalid?: boolean;
+export interface SelectProps {
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  /** 传 `<option value="x">标签</option>`，适配层会转成 shadcn 的 SelectItem */
+  children: ReactNode;
+  className?: string;
+  placeholder?: string;
+  disabled?: boolean;
+  ariaLabel?: string;
 }
 
-/** 原生 select 套一层凹陷容器。用原生控件是为了保住键盘操作和读屏，不自己造下拉。 */
-export function Select({ invalid = false, disabled, className, children, ...rest }: SelectProps) {
+interface OptionElementProps {
+  value?: string | number;
+  children?: ReactNode;
+  disabled?: boolean;
+}
+
+/**
+ * 适配层：组件本体是 shadcn 的 Select（Radix listbox）。
+ * 保留 `<option>` 写法，省得每个调用点都拼 Trigger/Content/Item 三件套；
+ * 回调改成 onValueChange，不再伪装成原生 change 事件。
+ */
+export function Select({
+  value,
+  defaultValue,
+  onValueChange,
+  children,
+  className,
+  placeholder,
+  disabled,
+  ariaLabel,
+}: SelectProps) {
+  const options = Children.toArray(children).filter(isValidElement) as ReactElement<OptionElementProps>[];
+
   return (
-    <div
-      className={cn(
-        'tb-field',
-        'tb-select',
-        invalid && 'tb-field--invalid',
-        disabled && 'tb-field--disabled',
-        className,
-      )}
-    >
-      <select className="tb-field__input tb-select__native" disabled={disabled} {...rest}>
-        {children}
-      </select>
-      <ChevronDown size={16} className="tb-select__chevron" aria-hidden />
-    </div>
+    <UiSelect value={value} defaultValue={defaultValue} onValueChange={onValueChange} disabled={disabled}>
+      <SelectTrigger className={cn('w-full', className)} aria-label={ariaLabel}>
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectContent>
+        {options.map((option, index) => {
+          const optionValue = String(option.props.value ?? index);
+          return (
+            <SelectItem key={optionValue} value={optionValue} disabled={option.props.disabled}>
+              {option.props.children}
+            </SelectItem>
+          );
+        })}
+      </SelectContent>
+    </UiSelect>
   );
 }

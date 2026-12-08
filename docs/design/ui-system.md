@@ -36,8 +36,15 @@
 
 其余（按钮高度、输入框描边、focus ring、卡片圆角）全部保持 shadcn 原样。
 
-## 尚未迁移
+## 全部原语都是 shadcn
 
-`Input` / `Textarea` / `Select` / `Radio` 仍是原生实现，只是颜色跟着兼容层走。它们的 API 带插槽与分组语义，换成 Radix 版本需要改所有调用点，排在下一轮。
+12 个原语全部基于 shadcn：Button / Card / Badge / Tabs / Switch / Checkbox / Dialog / Input / Textarea / Select / RadioGroup，以及我们自己的 StatCard / EmptyState（纯布局，无交互）。
 
-`src/design/primitives/primitives.css` 里还残留着已被替换控件的旧样式（`.tb-btn`、`.tb-tabs`、`.tb-badge` 等），已不再被引用，下一轮一并删除。
+其中两个的适配层做了额外转换：
+
+- **Select**：保留 `<option>` 写法，适配层转成 `SelectTrigger + SelectContent + SelectItem`；回调从原生 `onChange` 改成 `onValueChange`，不再伪装成 ChangeEvent。
+- **Radio**：Radix 的语义是「一组一个 value」，所以取消了单体的 `checked/onChange`，直接透出 `RadioGroup` / `RadioGroupItem`。
+
+## 待清理
+
+`src/design/primitives/primitives.css` 里还留着已被替换控件的旧样式（`.tb-btn`、`.tb-tabs`、`.tb-badge`、`.tb-toggle`、`.tb-check`、`.tb-radio`、`.tb-modal`、`.tb-field` 等）。它们已经不被任何组件引用，属于死代码，删除前需要确认没有工具页在复用其中的类名。

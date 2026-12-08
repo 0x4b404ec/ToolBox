@@ -1,27 +1,7 @@
-import type { ReactNode } from 'react';
-
-export interface RadioProps {
-  checked: boolean;
-  onChange: () => void;
-  /** 同组必须同名，否则键盘方向键无法在组内切换 */
-  name: string;
-  children?: ReactNode;
-  disabled?: boolean;
-}
-
-export function Radio({ checked, onChange, name, children, disabled = false }: RadioProps) {
-  return (
-    <label className="tb-radio">
-      <input
-        type="radio"
-        className="tb-sr-only"
-        name={name}
-        checked={checked}
-        disabled={disabled}
-        onChange={onChange}
-      />
-      <span className="tb-radio__dot" aria-hidden />
-      {children ? <span>{children}</span> : null}
-    </label>
-  );
-}
+/**
+ * 单选组直接透出 shadcn 的 RadioGroup / RadioGroupItem。
+ *
+ * 之前那套 `checked/onChange` 的单体 API 在 Radix 下没有对应物——
+ * Radix 的语义是「一组一个 value」，所以调用点改成 value/onValueChange。
+ */
+export { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
