@@ -439,6 +439,7 @@ export function Showcase() {
               <Button variant="primary">主操作</Button>
               <Button variant="secondary">次操作</Button>
               <Button variant="tertiary">文字按钮</Button>
+              <Button variant="destructive">删除</Button>
               <Button variant="secondary" disabled>
                 禁用
               </Button>
@@ -456,7 +457,7 @@ export function Showcase() {
           <Demo title="Input / Select / Textarea">
             <Input placeholder="搜索工具或命令" leading={<Search size={16} aria-hidden />} />
             <Input placeholder="name@example.com" invalid defaultValue="不是邮箱" />
-            <Select defaultValue="all" ariaLabel="分类">
+            <Select defaultValue="all" ariaLabel="分类" label="工具分类">
               <option value="all">全部工具</option>
               <option value="dev">开发者</option>
               <option value="system">系统</option>

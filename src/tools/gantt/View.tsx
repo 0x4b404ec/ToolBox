@@ -176,7 +176,7 @@ export default function GanttView() {
         footer={
           <>
             {editingId ? (
-              <Button variant="tertiary" onClick={deleteTask}>
+              <Button variant="destructive" onClick={deleteTask}>
                 删除
               </Button>
             ) : null}
@@ -322,6 +322,7 @@ export default function GanttView() {
               value={memberForm.role}
               onValueChange={(value) => setMemberForm({ ...memberForm, role: value as MemberRole })}
               ariaLabel="角色"
+              label="角色"
             >
               {(Object.keys(MEMBER_ROLE_LABEL) as MemberRole[]).map((role) => (
                 <option key={role} value={role}>

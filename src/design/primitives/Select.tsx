@@ -2,7 +2,9 @@ import { Children, isValidElement, type ReactElement, type ReactNode } from 'rea
 import {
   Select as UiSelect,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
@@ -18,6 +20,8 @@ export interface SelectProps {
   placeholder?: string;
   disabled?: boolean;
   ariaLabel?: string;
+  /** 下拉里的分组标题，例如「选择分类」 */
+  label?: string;
 }
 
 interface OptionElementProps {
@@ -40,6 +44,7 @@ export function Select({
   placeholder,
   disabled,
   ariaLabel,
+  label,
 }: SelectProps) {
   const options = Children.toArray(children).filter(isValidElement) as ReactElement<OptionElementProps>[];
 
@@ -49,14 +54,17 @@ export function Select({
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>
-        {options.map((option, index) => {
-          const optionValue = String(option.props.value ?? index);
-          return (
-            <SelectItem key={optionValue} value={optionValue} disabled={option.props.disabled}>
-              {option.props.children}
-            </SelectItem>
-          );
-        })}
+        <SelectGroup>
+          {label ? <SelectLabel>{label}</SelectLabel> : null}
+          {options.map((option, index) => {
+            const optionValue = String(option.props.value ?? index);
+            return (
+              <SelectItem key={optionValue} value={optionValue} disabled={option.props.disabled}>
+                {option.props.children}
+              </SelectItem>
+            );
+          })}
+        </SelectGroup>
       </SelectContent>
     </UiSelect>
   );

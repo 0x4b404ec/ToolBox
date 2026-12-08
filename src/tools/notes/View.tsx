@@ -203,7 +203,7 @@ export default function NotesView() {
             <Button variant="tertiary" onClick={() => setDeleteTarget(null)}>
               取消
             </Button>
-            <Button variant="primary" onClick={confirmDelete}>
+            <Button variant="destructive" onClick={confirmDelete}>
               删除
             </Button>
           </>
