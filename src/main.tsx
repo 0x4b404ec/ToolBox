@@ -2,8 +2,9 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { isDesktop } from './services/desktop';
-// 副作用导入：拉起上次浮在桌面的便签窗口（仅桌面端、仅主窗口）
+// 副作用导入：拉起上次浮在桌面的便签与甘特图窗口（仅桌面端、仅主窗口）
 import './tools/notes/bootstrap';
+import './tools/gantt/bootstrap';
 import './styles/tokens.css';
 import './styles/base.css';
 

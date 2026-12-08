@@ -1,0 +1,170 @@
+.gantt {
+  display: flex;
+  align-items: flex-start;
+  min-height: 0;
+}
+
+.gantt__names {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: 132px;
+}
+
+.gantt__names-head {
+  flex: none;
+  border-bottom: 1px solid rgba(163, 177, 198, 0.3);
+}
+
+.gantt__name {
+  flex: none;
+  padding: 0 10px 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gantt__name:hover {
+  color: var(--brand-1);
+}
+
+.gantt__scroll {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.gantt__canvas {
+  position: relative;
+}
+
+.gantt__axis {
+  display: flex;
+  border-bottom: 1px solid rgba(163, 177, 198, 0.3);
+}
+
+.gantt__day {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  font-size: 10px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.gantt__day[data-weekend] {
+  background: rgba(163, 177, 198, 0.12);
+}
+
+/* 竖向网格线靠背景重复渐变画，比逐列渲染 div 便宜 */
+.gantt__rows {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 25px,
+    rgba(163, 177, 198, 0.22) 25px 26px
+  );
+}
+
+.gantt__row {
+  position: relative;
+  border-bottom: 1px solid rgba(163, 177, 198, 0.14);
+}
+
+/* 任务条：底层是灰条，上层渐变填充表示进度 */
+.gantt__bar {
+  position: absolute;
+  top: 8px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface-3);
+  box-shadow: inset 0 0 0 1px rgba(163, 177, 198, 0.35);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.gantt__bar:hover {
+  box-shadow: inset 0 0 0 1px rgba(108, 99, 255, 0.45);
+}
+
+.gantt__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--grad-brand);
+  opacity: 0.9;
+}
+
+.gantt__today {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--brand-5);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* 浮窗里的时间轴：卡内滚动，不撑破卡片 */
+.gantt-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: var(--s-2) var(--s-2) var(--s-3) var(--s-3);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.gantt-card .gantt {
+  flex: 1;
+  min-height: 0;
+}
+
+/* 工具页里的大视图：占满内容区，任务多了纵向滚动 */
+.gantt-card--page {
+  min-height: 280px;
+  padding: var(--s-4);
+}
+
+/* ─────────────────────────── 任务表单 ─────────────────────────── */
+
+.gantt-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.gantt-form__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-3);
+}
+
+.gantt-form__row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gantt-form__row > span {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.gantt-form__range {
+  width: 100%;
+  accent-color: var(--brand-1);
+}
+
+.gantt-form__error {
+  font-size: var(--fs-xs);
+  color: var(--danger-text);
+}

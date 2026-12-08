@@ -1,12 +1,14 @@
 import { isDesktop } from '../../services/desktop';
 import {
-  hideNoteWindow,
-  restoreNoteWindows,
-  setNoteWindowCollapsed,
-  setNoteWindowOnTop,
-  showNoteWindow,
-} from '../../services/noteWindow';
+  hideFloatingWindow,
+  restoreFloatingWindows as restoreWindows,
+  setFloatingCollapsed,
+  setFloatingOnTop,
+  showFloatingWindow,
+  type FloatingSpec,
+} from '../../services/floatingWindow';
 import { readJson, writeJson } from '../../services/storage';
+import type { FloatingGeometry } from '../../shell/floatingGeometry';
 
 /**
  * 便签数据层。
@@ -15,12 +17,15 @@ import { readJson, writeJson } from '../../services/storage';
  * 独立便签窗口两处，两边必须读写同一份数据。状态留在组件里就会出现
  * 「在主窗口改了，桌面上的便签还是旧内容」。
  */
-export interface NoteBounds {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
+export type NoteBounds = FloatingGeometry;
+
+/** 便签浮窗的几何规格，与甘特图共用同一套 floatingWindow 服务 */
+const NOTE_WINDOW: Omit<FloatingSpec, 'id' | 'alwaysOnTop' | 'bounds'> = {
+  kind: 'note',
+  defaultSize: { width: 320, height: 300 },
+  minSize: { width: 220, height: 160 },
+  maxSize: { width: 620, height: 620 },
+};
 
 export interface Note {
   id: string;
@@ -230,7 +235,7 @@ export function togglePinned(id: string): void {
 
 export function setAlwaysOnTop(id: string, alwaysOnTop: boolean): void {
   commit(state.map((note) => (note.id === id ? { ...note, alwaysOnTop } : note)));
-  void setNoteWindowOnTop(id, alwaysOnTop);
+  void setFloatingOnTop('note', id, alwaysOnTop);
 }
 
 export function setBounds(id: string, bounds: NoteBounds): void {
@@ -260,7 +265,7 @@ export function toggleCollapsed(id: string): void {
 
   const collapsed = !note.collapsed;
   commit(state.map((item) => (item.id === id ? { ...item, collapsed } : item)));
-  void setNoteWindowCollapsed(id, collapsed, note.bounds);
+  void setFloatingCollapsed('note', id, collapsed, note.bounds, NOTE_WINDOW.defaultSize);
 }
 
 export function setFloating(id: string, floating: boolean): void {
@@ -270,15 +275,15 @@ export function setFloating(id: string, floating: boolean): void {
   commit(state.map((item) => (item.id === id ? { ...item, floating } : item)));
 
   if (floating) {
-    void showNoteWindow({ id, alwaysOnTop: note.alwaysOnTop, bounds: note.bounds });
+    void showFloatingWindow({ ...NOTE_WINDOW, id, alwaysOnTop: note.alwaysOnTop, bounds: note.bounds });
   } else {
-    void hideNoteWindow(id);
+    void hideFloatingWindow('note', id);
   }
 }
 
 export function removeNote(id: string): void {
   const note = state.find((item) => item.id === id);
-  if (note?.floating) void hideNoteWindow(id);
+  if (note?.floating) void hideFloatingWindow('note', id);
   commit(state.filter((item) => item.id !== id));
 }
 
@@ -287,7 +292,7 @@ export function restoreFloatingWindows(): void {
   const floating = state.filter((note) => note.floating);
   if (floating.length === 0) return;
 
-  void restoreNoteWindows(
-    floating.map((note) => ({ id: note.id, alwaysOnTop: note.alwaysOnTop, bounds: note.bounds })),
+  void restoreWindows(
+    floating.map((note) => ({ ...NOTE_WINDOW, id: note.id, alwaysOnTop: note.alwaysOnTop, bounds: note.bounds })),
   );
 }

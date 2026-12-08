@@ -1,0 +1,139 @@
+/* ============================================================================
+   浮窗卡片外壳。便签与甘特图共用，保证两种工具的窗口行为完全一致。
+   几何常量在 shell/FloatingCard.tsx 里（FLOATING_HEADER_HEIGHT / FLOATING_PADDING），
+   两边改动必须同步。
+   ============================================================================ */
+
+/* window：铺满真实无边框窗口；外层 18px 留白专门承载阴影 */
+.fc-window {
+  height: 100%;
+  padding: 18px;
+}
+
+/* fixed：浏览器里模拟的另一扇窗口 */
+.fc-float {
+  position: fixed;
+  z-index: 60;
+  padding: 18px;
+}
+
+.fc__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: 8px 8px 22px var(--shadow-lo), -8px -8px 22px var(--shadow-hi);
+  transition: opacity var(--dur) var(--ease);
+}
+
+.fc__card--missing {
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+  text-align: center;
+}
+
+.fc__head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: none;
+  height: 34px;
+  padding: 0 8px 0 10px;
+  cursor: grab;
+  /* 触摸屏上禁止把拖动解释成滚动 */
+  touch-action: none;
+}
+
+.fc__head:active {
+  cursor: grabbing;
+}
+
+/* 标题同时是拖动区：flex:1 让空白部分也能拖 */
+.fc__title {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fc__btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--text-3);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.fc__btn:hover {
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--text-1);
+}
+
+/* 置顶中：图钉实心高亮 */
+.fc__btn[data-on] {
+  color: var(--brand-1);
+  background: rgba(108, 99, 255, 0.14);
+}
+
+/* 透明度按钮显示百分比，宽度随文字走 */
+.fc__btn--text {
+  width: auto;
+  min-width: 34px;
+  padding: 0 5px;
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+.fc__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 右下角缩放热区。桌面端交给系统，浏览器里由指针事件驱动 */
+.fc__resize {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.fc__resize::after {
+  content: '';
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--text-3);
+  border-bottom: 2px solid var(--text-3);
+  border-bottom-right-radius: 3px;
+  opacity: 0.45;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.fc__resize:hover::after {
+  opacity: 0.9;
+}

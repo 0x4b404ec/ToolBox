@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import {
   Binary,
   Braces,
+  ChartGantt,
   ClipboardList,
   Clock,
   Hash,
@@ -85,6 +86,15 @@ export const TOOLS: ToolModule[] = [
   wip('hash', '哈希与生成', 'dev', ['md5', 'sha', 'uuid', '密码', 'hash', '随机'], Hash),
   wip('timestamp', '时间戳转换', 'dev', ['time', 'unix', '日期', '时区'], Clock),
   wip('regex', '正则测试', 'dev', ['regex', '正则', '匹配'], Regex),
+  {
+    id: 'gantt',
+    title: '甘特图',
+    category: 'dev',
+    keywords: ['gantt', '甘特图', '排期', '计划', '进度', 'timeline', '任务'],
+    icon: ChartGantt,
+    status: 'ready',
+    load: () => import('../tools/gantt/View'),
+  },
   {
     id: 'design-system',
     title: '设计系统',

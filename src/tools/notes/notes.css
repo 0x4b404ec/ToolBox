@@ -174,109 +174,9 @@
   }
 }
 
-/* ─────────────────────── 独立便签窗口 / 桌面浮窗 ───────────────────────
-   真实窗口与浏览器模拟浮层共用这套外观。
-   外层 18px 内边距专门承载阴影：无边框窗口自身没有投影，不留这圈会被窗口边界切平。 */
-
-.note-window {
-  height: 100%;
-  padding: 18px;
-}
-
-.note-window__card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow: hidden;
-  border-radius: var(--r-md);
-  background: var(--surface);
-  box-shadow: 8px 8px 22px var(--shadow-lo), -8px -8px 22px var(--shadow-hi);
-  transition: opacity var(--dur) var(--ease);
-}
-
-.note-window__card--missing {
-  align-items: center;
-  justify-content: center;
-  padding: var(--s-5);
-  font-size: var(--fs-sm);
-  color: var(--text-3);
-  text-align: center;
-}
-
-.note-window__head {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  flex: none;
-  height: 34px;
-  padding: 0 8px 0 10px;
-}
-
-.note-window__head--draggable {
-  cursor: grab;
-  /* 触摸屏上禁止把拖动解释成滚动 */
-  touch-action: none;
-}
-
-.note-window__head--draggable:active {
-  cursor: grabbing;
-}
-
-/* 标题同时是拖动区：flex:1 让空白部分也可拖 */
-.note-window__title {
-  flex: 1;
-  min-width: 0;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-2);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.note-window__time {
-  flex: none;
-  font-size: 10px;
-  color: var(--text-3);
-  font-variant-numeric: tabular-nums;
-}
-
-.note-window__btn {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--r-xs);
-  background: transparent;
-  color: var(--text-3);
-  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
-}
-
-.note-window__btn:hover {
-  background: rgba(255, 255, 255, 0.8);
-  color: var(--text-1);
-}
-
-/* 置顶中：图钉实心高亮，一眼看出这张便签压在别的窗口上面 */
-.note-window__btn[data-on] {
-  color: var(--brand-1);
-  background: rgba(108, 99, 255, 0.14);
-}
-
-/* 透明度按钮显示百分比，宽度随文字走 */
-.note-window__btn--text {
-  width: auto;
-  min-width: 34px;
-  padding: 0 5px;
-  font-size: 10px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.01em;
-}
+/* ─────────────────────────── 便签正文 ───────────────────────────
+   卡片外壳（标题栏、图钉、透明度、折叠、缩放）在 shell/floating-card.css，
+   这里只管正文输入框在卡片里的样子。 */
 
 .note-window__body {
   flex: 1;
@@ -293,43 +193,6 @@
 /* 卡片内不再画整块凹陷背景，但焦点必须仍然可见 */
 .note-window__body:focus-visible {
   box-shadow: inset 0 0 0 2px rgba(108, 99, 255, 0.35);
-}
-
-/* 浏览器预览里模拟的浮窗 */
-.note-float {
-  position: fixed;
-  z-index: 60;
-  /* 与真实窗口一致：外层留 18px 承载阴影，卡片本身才是便签 */
-  padding: 18px;
-}
-
-/* 右下角缩放热区。真实窗口交给系统处理，这里由 pointer 事件驱动 */
-.note-window__resize {
-  position: absolute;
-  right: 3px;
-  bottom: 3px;
-  width: 16px;
-  height: 16px;
-  cursor: nwse-resize;
-  touch-action: none;
-}
-
-.note-window__resize::after {
-  content: '';
-  position: absolute;
-  right: 3px;
-  bottom: 3px;
-  width: 9px;
-  height: 9px;
-  border-right: 2px solid var(--text-3);
-  border-bottom: 2px solid var(--text-3);
-  border-bottom-right-radius: 3px;
-  opacity: 0.45;
-  transition: opacity var(--dur) var(--ease);
-}
-
-.note-window__resize:hover::after {
-  opacity: 0.9;
 }
 
 .note-item__float {
