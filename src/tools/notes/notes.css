@@ -64,6 +64,15 @@
   min-width: 0;
 }
 
+/* 列表里用小色点提示标题栏颜色；真正的颜色选择在浮窗里 */
+.note-item__color {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
 .note-item__pin {
   display: inline-flex;
   flex: none;

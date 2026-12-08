@@ -9,6 +9,7 @@ import {
 } from '../../services/floatingWindow';
 import { readJson, writeJson } from '../../services/storage';
 import type { FloatingGeometry } from '../../shell/floatingGeometry';
+import { normalizeNoteColor } from './colors';
 
 /**
  * 便签数据层。
@@ -38,6 +39,8 @@ export interface Note {
   alwaysOnTop: boolean;
   /** 浮窗不透明度，1 为完全不透明 */
   opacity: number;
+  /** 标题栏背景色，#rrggbb；null 表示跟随主题默认表面色 */
+  color: string | null;
   /** 折叠后只留标题栏，像 macOS 便签卷起来那样 */
   collapsed: boolean;
   /** 浮窗位置与尺寸，null 表示尚未定位 */
@@ -99,6 +102,7 @@ function normalizeNotes(value: unknown): Note[] {
       // 浮窗默认置顶：用户把便签钉到桌面，意图就是别被盖住
       alwaysOnTop: item.alwaysOnTop !== false,
       opacity: normalizeOpacity(item.opacity),
+      color: normalizeNoteColor(item.color),
       collapsed: item.collapsed === true,
       bounds: normalizeBounds(item.bounds),
       createdAt: typeof item.createdAt === 'number' ? item.createdAt : now,
@@ -219,6 +223,7 @@ export function createNote(): string {
     floating: false,
     alwaysOnTop: true,
     opacity: 1,
+    color: null,
     collapsed: false,
     bounds: null,
     createdAt: now,
@@ -243,7 +248,7 @@ const CASCADE_OFFSET = 28;
  */
 export function createFloatingNote(
   origin: NoteBounds | null,
-  options: { alwaysOnTop?: boolean } = {},
+  options: { alwaysOnTop?: boolean; color?: string | null } = {},
 ): string {
   const now = Date.now();
   const alwaysOnTop = options.alwaysOnTop ?? true;
@@ -263,6 +268,7 @@ export function createFloatingNote(
     floating: true,
     alwaysOnTop,
     opacity: 1,
+    color: normalizeNoteColor(options.color),
     collapsed: false,
     bounds,
     createdAt: now,
@@ -303,6 +309,12 @@ export function cycleOpacity(id: string): void {
   const next = OPACITY_STEPS[(index + 1) % OPACITY_STEPS.length];
 
   commit(state.map((item) => (item.id === id ? { ...item, opacity: next } : item)));
+}
+
+/** 标题栏颜色是显示偏好，不改 updatedAt，否则选个颜色便签就跳到列表第一位 */
+export function setColor(id: string, color: string | null): void {
+  const normalized = normalizeNoteColor(color);
+  commit(state.map((note) => (note.id === id ? { ...note, color: normalized } : note)));
 }
 
 /**

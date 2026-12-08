@@ -106,6 +106,14 @@ export default function NotesView() {
                     onClick={() => setSelectedId(note.id)}
                   >
                     <span className="note-item__top">
+                      {note.color ? (
+                        <span
+                          className="note-item__color"
+                          style={{ background: note.color }}
+                          title="标题栏颜色"
+                          aria-hidden
+                        />
+                      ) : null}
                       {note.pinned ? (
                         <span className="note-item__pin" title="列表置顶">
                           <Pin size={11} aria-hidden />

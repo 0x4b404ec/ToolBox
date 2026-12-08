@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { Textarea } from '../../design/primitives';
 import { isDesktop } from '../../services/desktop';
 import { FloatingCard } from '../../shell/FloatingCard';
+import { NOTE_COLOR_OPTIONS } from './colors';
 import { formatUpdated, noteTitle } from './format';
 import {
   createFloatingNote,
@@ -9,6 +10,7 @@ import {
   getSnapshot,
   setAlwaysOnTop,
   setBounds,
+  setColor,
   setFloating,
   subscribe,
   toggleCollapsed,
@@ -63,7 +65,7 @@ function NoteFloat({ note, index }: { note: Note; index: number }) {
   }, [note.id, note.bounds]);
 
   const handleCreateNew = () => {
-    createFloatingNote(geometry, { alwaysOnTop: note.alwaysOnTop });
+    createFloatingNote(geometry, { alwaysOnTop: note.alwaysOnTop, color: note.color });
   };
 
   return (
@@ -86,6 +88,9 @@ function NoteFloat({ note, index }: { note: Note; index: number }) {
       onClose={() => setFloating(note.id, false)}
       onCreateNew={handleCreateNew}
       createNewLabel="新建便签"
+      headerColor={note.color}
+      colorOptions={NOTE_COLOR_OPTIONS}
+      onColorChange={(color) => setColor(note.id, color)}
       onCommitGeometry={(next) => setBounds(note.id, next)}
     >
       <Textarea

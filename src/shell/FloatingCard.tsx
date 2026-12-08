@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, Pin, Plus, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Palette, Pin, Plus, RotateCcw, X } from 'lucide-react';
 import {
   useEffect,
   useRef,
@@ -7,6 +7,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react';
+import { headerToneFor } from './colorTone';
 import { FLOATING_COLLAPSED_HEIGHT, FLOATING_HEADER_HEIGHT, type FloatingGeometry } from './floatingGeometry';
 import './floating-card.css';
 
@@ -18,6 +19,11 @@ import './floating-card.css';
  * - desktop=true：真实无边框窗口，拖动交给 data-tauri-drag-region，缩放交给系统
  * - desktop=false：浏览器里用指针事件模拟同样的一套交互
  */
+
+export interface HeaderColorOption {
+  value: string;
+  label: string;
+}
 
 export interface FloatingCardProps {
   desktop: boolean;
@@ -44,6 +50,12 @@ export interface FloatingCardProps {
   onCreateNew?: () => void;
   /** 加号的无障碍标签，例如「新建便签」 */
   createNewLabel?: string;
+  /** 标题栏背景色；null 为默认表面色。只在提供 onColorChange 时生效 */
+  headerColor?: string | null;
+  /** 预设颜色；由调用方给，外壳不关心具体色板 */
+  colorOptions?: readonly HeaderColorOption[];
+  /** 提供时显示调色板按钮；null 表示恢复默认 */
+  onColorChange?: (color: string | null) => void;
   /** 浏览器模拟：拖动或缩放结束时回写几何 */
   onCommitGeometry?: (next: FloatingGeometry) => void;
   /** 桌面端：请求系统开始缩放 */
@@ -74,6 +86,9 @@ export function FloatingCard({
   onClose,
   onCreateNew,
   createNewLabel = '新建',
+  headerColor,
+  colorOptions,
+  onColorChange,
   onCommitGeometry,
   onStartResize,
   children,
@@ -90,6 +105,12 @@ export function FloatingCard({
   const sizeRef = useRef(size);
   const dragRef = useRef<{ startX: number; startY: number; originX: number; originY: number } | null>(null);
   const resizeRef = useRef<{ startX: number; startY: number; originW: number; originH: number } | null>(null);
+  const [colorPickerOpen, setColorPickerOpen] = useState(false);
+
+  // 折叠后窗口只有标题栏高，颜色条会被裁掉；从别的窗口同步到折叠态时直接收起
+  useEffect(() => {
+    if (collapsed) setColorPickerOpen(false);
+  }, [collapsed]);
 
   // 外部几何变了（另一个窗口改了尺寸/位置）时同步回来
   useEffect(() => {
@@ -219,82 +240,181 @@ export function FloatingCard({
     height: host === 'window' && collapsed ? FLOATING_HEADER_HEIGHT : undefined,
   };
 
+  const tone = headerToneFor(headerColor);
+  const headerStyle =
+    headerColor && tone
+      ? ({
+          '--fc-head-bg': headerColor,
+          '--fc-head-fg': tone.foreground,
+          '--fc-head-hover': tone.hover,
+          '--fc-head-active': tone.active,
+          '--fc-head-line': tone.line,
+        } as CSSProperties)
+      : undefined;
+
+  const colorPickerAvailable = Boolean(onColorChange && colorOptions && colorOptions.length > 0);
+
   return (
     <div className={host === 'window' ? 'fc-window' : 'fc-float'} style={outerStyle}>
       <div className="fc__card" style={cardStyle}>
         <header
           className="fc__head"
+          data-picking={colorPickerOpen ? '' : undefined}
+          style={headerStyle}
           data-tauri-drag-region={desktop ? 'deep' : undefined}
           onPointerDown={handleDragDown}
           onPointerMove={handleDragMove}
           onPointerUp={handleDragUp}
           onPointerCancel={handleDragUp}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && colorPickerOpen) {
+              event.stopPropagation();
+              setColorPickerOpen(false);
+            }
+          }}
         >
-          {onCreateNew ? (
-            <button
-              type="button"
-              className="fc__btn"
-              aria-label={createNewLabel}
-              title={createNewLabel}
-              onPointerDown={(event) => event.stopPropagation()}
-              onClick={onCreateNew}
-            >
-              <Plus size={13} />
-            </button>
-          ) : null}
+          {colorPickerOpen && colorPickerAvailable ? (
+            <>
+              <div className="fc__colors" role="group" aria-label="便签颜色">
+                {colorOptions?.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    className="fc__swatch"
+                    style={{ background: option.value }}
+                    aria-label={option.label}
+                    title={option.label}
+                    aria-pressed={headerColor?.toLowerCase() === option.value.toLowerCase()}
+                    onPointerDown={(event) => event.stopPropagation()}
+                    onClick={() => {
+                      onColorChange?.(option.value);
+                      setColorPickerOpen(false);
+                    }}
+                  />
+                ))}
 
-          <button
-            type="button"
-            className="fc__btn"
-            data-on={alwaysOnTop || undefined}
-            aria-pressed={alwaysOnTop}
-            aria-label={alwaysOnTop ? '取消置顶' : '置顶于所有窗口'}
-            title={alwaysOnTop ? '取消置顶' : '置顶于所有窗口'}
-            onPointerDown={(event) => event.stopPropagation()}
-            onClick={onTogglePin}
-          >
-            <Pin size={13} />
-          </button>
+                <input
+                  type="color"
+                  className="fc__color-input"
+                  aria-label="自定义颜色"
+                  title="自定义颜色"
+                  value={headerColor ?? '#fbf0b2'}
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onChange={(event) => {
+                    onColorChange?.(event.target.value);
+                    setColorPickerOpen(false);
+                  }}
+                />
 
-          <span
-            className="fc__title"
-            title={meta ? `${title} · ${meta}` : title}
-          >
-            {title}
-          </span>
+                <button
+                  type="button"
+                  className="fc__btn"
+                  aria-label="恢复默认颜色"
+                  title="恢复默认颜色"
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onClick={() => {
+                    onColorChange?.(null);
+                    setColorPickerOpen(false);
+                  }}
+                >
+                  <RotateCcw size={12} />
+                </button>
+              </div>
 
-          <button
-            type="button"
-            className="fc__btn fc__btn--text"
-            aria-label={`透明度 ${Math.round(opacity * 100)}%，点击切换`}
-            title={`透明度 ${Math.round(opacity * 100)}%，点击切换`}
-            onPointerDown={(event) => event.stopPropagation()}
-            onClick={onCycleOpacity}
-          >
-            {Math.round(opacity * 100)}%
-          </button>
+              <button
+                type="button"
+                className="fc__btn"
+                aria-label="完成颜色选择"
+                title="完成颜色选择"
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={() => setColorPickerOpen(false)}
+              >
+                <Check size={13} />
+              </button>
+            </>
+          ) : (
+            <>
+              {onCreateNew ? (
+                <button
+                  type="button"
+                  className="fc__btn"
+                  aria-label={createNewLabel}
+                  title={createNewLabel}
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onClick={onCreateNew}
+                >
+                  <Plus size={13} />
+                </button>
+              ) : null}
 
-          <button
-            type="button"
-            className="fc__btn"
-            aria-label={collapsed ? '展开' : '收起'}
-            title={collapsed ? '展开' : '收起'}
-            onPointerDown={(event) => event.stopPropagation()}
-            onClick={onToggleCollapse}
-          >
-            {collapsed ? <ChevronDown size={13} /> : <ChevronUp size={13} />}
-          </button>
+              <button
+                type="button"
+                className="fc__btn"
+                data-on={alwaysOnTop || undefined}
+                aria-pressed={alwaysOnTop}
+                aria-label={alwaysOnTop ? '取消置顶' : '置顶于所有窗口'}
+                title={alwaysOnTop ? '取消置顶' : '置顶于所有窗口'}
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={onTogglePin}
+              >
+                <Pin size={13} />
+              </button>
 
-          <button
-            type="button"
-            className="fc__btn"
-            aria-label="收回"
-            title="收回"
-            onPointerDown={(event) => event.stopPropagation()}
-            onClick={onClose}
-          >
-            <X size={13} />
-          </button>
+              <span
+                className="fc__title"
+                title={meta ? `${title} · ${meta}` : title}
+              >
+                {title}
+              </span>
+
+              {colorPickerAvailable && !collapsed ? (
+                <button
+                  type="button"
+                  className="fc__btn"
+                  data-on={headerColor ? '' : undefined}
+                  aria-label="便签颜色"
+                  title="便签颜色"
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onClick={() => setColorPickerOpen(true)}
+                >
+                  <Palette size={13} />
+                </button>
+              ) : null}
+
+              <button
+                type="button"
+                className="fc__btn fc__btn--text"
+                aria-label={`透明度 ${Math.round(opacity * 100)}%，点击切换`}
+                title={`透明度 ${Math.round(opacity * 100)}%，点击切换`}
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={onCycleOpacity}
+              >
+                {Math.round(opacity * 100)}%
+              </button>
+
+              <button
+                type="button"
+                className="fc__btn"
+                aria-label={collapsed ? '展开' : '收起'}
+                title={collapsed ? '展开' : '收起'}
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={onToggleCollapse}
+              >
+                {collapsed ? <ChevronDown size={13} /> : <ChevronUp size={13} />}
+              </button>
+
+              <button
+                type="button"
+                className="fc__btn"
+                aria-label="收回"
+                title="收回"
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={onClose}
+              >
+                <X size={13} />
+              </button>
+            </>
+          )}
         </header>
 
         {collapsed ? null : <div className="fc__body">{children}</div>}

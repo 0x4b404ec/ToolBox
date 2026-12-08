@@ -48,6 +48,10 @@
   cursor: grab;
   /* 触摸屏上禁止把拖动解释成滚动 */
   touch-action: none;
+  /* 有颜色时由内联变量接管；没有颜色保持透明，露出卡片表面色 */
+  background: var(--fc-head-bg, transparent);
+  color: var(--fc-head-fg);
+  box-shadow: inset 0 -1px 0 var(--fc-head-line, transparent);
 }
 
 .fc__head:active {
@@ -60,7 +64,7 @@
   min-width: 0;
   font-size: 11px;
   font-weight: 600;
-  color: var(--text-2);
+  color: var(--fc-head-fg, var(--text-2));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -76,19 +80,19 @@
   border: 0;
   border-radius: var(--r-xs);
   background: transparent;
-  color: var(--text-3);
+  color: var(--fc-head-fg, var(--text-3));
   transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
 }
 
 .fc__btn:hover {
-  background: var(--surface-hover);
-  color: var(--text-1);
+  background: var(--fc-head-hover, var(--surface-hover));
+  color: var(--fc-head-fg, var(--text-1));
 }
 
 /* 置顶中：图标加深 */
 .fc__btn[data-on] {
-  color: var(--text-1);
-  background: var(--surface-3);
+  color: var(--fc-head-fg, var(--text-1));
+  background: var(--fc-head-active, var(--surface-3));
 }
 
 /* 透明度按钮显示百分比，宽度随文字走 */
@@ -100,6 +104,63 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.01em;
+}
+
+/* 颜色条：原地替换标题，不弹层——便签窗口最小 320×220、折叠只有 70px 高，
+   浮层或 Dialog 都会被窗口边界裁掉 */
+.fc__colors {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  /* 窗口最窄 220px 时一行放不下，换行比横向滚动更易发现 */
+  flex-wrap: wrap;
+}
+
+/* 颜色条打开时标题栏可以长高；展开态正文 flex:1 会自动让出空间 */
+.fc__head[data-picking] {
+  height: auto;
+  min-height: 34px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.fc__swatch {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid var(--fc-head-line, rgba(0, 0, 0, 0.18));
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  transition: outline-color var(--dur) var(--ease);
+}
+
+.fc__swatch[aria-pressed='true'] {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+
+/* 原生取色器伪装成一枚色块；系统对话框在窗口外，不受便签尺寸限制 */
+.fc__color-input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.fc__color-input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.fc__color-input::-webkit-color-swatch {
+  border: 1px dashed var(--fc-head-line, rgba(0, 0, 0, 0.35));
+  border-radius: 50%;
 }
 
 .fc__body {

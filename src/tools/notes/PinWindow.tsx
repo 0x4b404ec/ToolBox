@@ -5,6 +5,7 @@ import { startFloatingResize } from '../../services/floatingWindow';
 import { closeCurrentWindow } from '../../services/windowControl';
 import { FloatingCard } from '../../shell/FloatingCard';
 import { useFloatingResizePersist } from '../../shell/useFloatingResizePersist';
+import { NOTE_COLOR_OPTIONS } from './colors';
 import { formatUpdated, noteTitle } from './format';
 import {
   createFloatingNote,
@@ -12,6 +13,7 @@ import {
   getSnapshot,
   setAlwaysOnTop,
   setBounds,
+  setColor,
   setFloating,
   subscribe,
   toggleCollapsed,
@@ -71,7 +73,7 @@ export function NotePinWindow({ id }: { id: string }) {
         // 折叠态窗口只有标题栏高，新便签必须用展开后的高度
         height: note.collapsed ? (note.bounds?.height ?? 300) : window.outerHeight || 300,
       },
-      { alwaysOnTop: note.alwaysOnTop },
+      { alwaysOnTop: note.alwaysOnTop, color: note.color },
     );
   };
 
@@ -93,6 +95,9 @@ export function NotePinWindow({ id }: { id: string }) {
       onClose={handleClose}
       onCreateNew={handleCreateNew}
       createNewLabel="新建便签"
+      headerColor={note.color}
+      colorOptions={NOTE_COLOR_OPTIONS}
+      onColorChange={(color) => setColor(note.id, color)}
       onStartResize={() => void startFloatingResize('note', note.id)}
     >
       <Textarea
