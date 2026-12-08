@@ -33,6 +33,26 @@ npm run typecheck  # 只做类型检查
 - `src/styles/` —— 令牌与全局基线样式
 - `docs/` —— 设计与架构文档，入口是 `docs/README.md`
 
+## 发布
+
+本地出包：`npm run build:exe`（`tsc` → `vite build` → `cargo build --release` → NSIS）。
+
+版本发布走 GitHub Actions，**打 tag 即触发**：
+
+```bash
+git tag v0.2.0
+git push origin main --tags
+```
+
+工作流 `.github/workflows/release.yml` 会依次：把 tag 号（去掉 `v`）写进 `src-tauri/tauri.conf.json` 的 `version` → `npm ci` → `tauri build --bundles nsis` → 创建 **draft** Release 并附上安装包。
+
+两点约定：
+
+- **tag 号必须与语义化版本一致**（`v0.2.0` → `0.2.0`）。版本号只有 tag 一个来源，不手动改 `tauri.conf.json`，免得安装包版本和 tag 对不上。
+- **draft 是刻意的**：CI 产物先人工装一次，确认能启动再点 Publish。
+
+首次安装可能出现 SmartScreen 警告——安装包没有代码签名，这是预期行为。
+
 ## 文档
 
 `docs/README.md` 是索引。改 UI 前读 `docs/design/ui-system.md`，加工具前读 `docs/design/app-shell.md`。
