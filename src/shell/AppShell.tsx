@@ -62,21 +62,15 @@ function TitleBar({ desktop }: { desktop: boolean }) {
   );
 }
 
-export interface AppShellProps {
-  /** 启动时直接进入某个工具，供外部唤起使用（例如桌面右键「新建便签」） */
-  initialToolId?: string;
-}
-
 /**
  * 外壳：单窗口 + 侧栏切换工具。
  *
  * 启动即进工具页，没有独立的搜索面板；全局热键只负责显示与聚焦这个窗口。
  * Esc 隐藏到托盘，与关闭按钮一致。
  */
-export function AppShell({ initialToolId }: AppShellProps) {
+export function AppShell() {
   const [mode, setMode] = useState<WindowMode>('tool');
   const [activeToolId, setActiveToolId] = useState<string | null>(() => {
-    if (initialToolId) return initialToolId;
     const remembered = readJson<string | null>(LAST_TOOL_KEY, null);
     return remembered && findTool(remembered) ? remembered : (TOOLS[0]?.id ?? null);
   });

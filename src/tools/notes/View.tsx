@@ -55,23 +55,6 @@ export default function NotesView() {
     setFocusTick((tick) => tick + 1);
   };
 
-  /**
-   * 外部唤起：桌面右键菜单用 `ToolBox.exe --new-note` 启动，
-   * Rust 侧把它转成 `?new-note=1` 加载前端（见 docs/design/app-shell.md）。
-   * 浏览器里直接访问 `?new-note=1` 即可验证。
-   */
-  useEffect(() => {
-    const url = new URL(window.location.href);
-    if (!url.searchParams.has('new-note')) return;
-
-    // 处理完立刻摘掉参数，否则刷新一次就多建一条
-    url.searchParams.delete('new-note');
-    window.history.replaceState({}, '', `${url.pathname}${url.search}`);
-
-    handleCreate();
-    // 只在挂载时执行一次
-  }, []);
-
   const confirmDelete = () => {
     if (!deleteTarget) return;
 
