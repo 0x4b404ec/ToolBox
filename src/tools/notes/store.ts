@@ -30,11 +30,20 @@ export interface Note {
   floating: boolean;
   /** 浮窗是否置顶于所有窗口之上 */
   alwaysOnTop: boolean;
+  /** 浮窗不透明度，1 为完全不透明 */
+  opacity: number;
   /** 浮窗位置与尺寸，null 表示尚未定位 */
   bounds: NoteBounds | null;
   createdAt: number;
   updatedAt: number;
 }
+
+/**
+ * 浮窗透明度档位。
+ * 下限 55%：再低文字就压不住背后的内容，便签变成一团雾。
+ * 用档位而不是滑杆，是因为便签窗口只有 320px 宽，滑杆在这里占地方且难对准。
+ */
+export const OPACITY_STEPS = [1, 0.85, 0.7, 0.55] as const;
 
 const NOTES_KEY = 'notes';
 const SAVE_DELAY = 400;
@@ -58,6 +67,11 @@ function normalizeBounds(value: unknown): NoteBounds | null {
   return { x: raw.x as number, y: raw.y as number, width: raw.width as number, height: raw.height as number };
 }
 
+function normalizeOpacity(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return 1;
+  return Math.min(1, Math.max(0.45, value));
+}
+
 /** 兼容旧数据：早期版本只有 id/body/pinned/createdAt/updatedAt */
 function normalizeNotes(value: unknown): Note[] {
   if (!Array.isArray(value)) return [];
@@ -72,6 +86,7 @@ function normalizeNotes(value: unknown): Note[] {
       floating: item.floating === true,
       // 浮窗默认置顶：用户把便签钉到桌面，意图就是别被盖住
       alwaysOnTop: item.alwaysOnTop !== false,
+      opacity: normalizeOpacity(item.opacity),
       bounds: normalizeBounds(item.bounds),
       createdAt: typeof item.createdAt === 'number' ? item.createdAt : now,
       updatedAt: typeof item.updatedAt === 'number' ? item.updatedAt : now,
@@ -190,6 +205,7 @@ export function createNote(): string {
     pinned: false,
     floating: false,
     alwaysOnTop: true,
+    opacity: 1,
     bounds: null,
     createdAt: now,
     updatedAt: now,
@@ -215,6 +231,17 @@ export function setAlwaysOnTop(id: string, alwaysOnTop: boolean): void {
 export function setBounds(id: string, bounds: NoteBounds): void {
   // 位置变化不算内容修改，不动 updatedAt，否则拖一下窗口便签就跳到列表第一位
   commit(state.map((note) => (note.id === id ? { ...note, bounds } : note)));
+}
+
+/** 循环切换透明度档位。透明度是显示偏好，同样不改 updatedAt */
+export function cycleOpacity(id: string): void {
+  const note = state.find((item) => item.id === id);
+  if (!note) return;
+
+  const index = OPACITY_STEPS.findIndex((step) => Math.abs(step - note.opacity) < 0.01);
+  const next = OPACITY_STEPS[(index + 1) % OPACITY_STEPS.length];
+
+  commit(state.map((item) => (item.id === id ? { ...item, opacity: next } : item)));
 }
 
 export function setFloating(id: string, floating: boolean): void {

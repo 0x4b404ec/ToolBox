@@ -3,6 +3,7 @@ import { useRef, useState, useSyncExternalStore, type PointerEvent as ReactPoint
 import { Textarea } from '../../design/primitives';
 import { formatUpdated } from './format';
 import {
+  cycleOpacity,
   getSnapshot,
   setAlwaysOnTop,
   setBounds,
@@ -74,6 +75,13 @@ function NoteFloat({ note, index }: { note: Note; index: number }) {
     const state = drag.current;
     if (!state) return;
 
+    // 兜底：指针捕获失败时 pointerup 可能落在元素外收不到，
+    // 之后鼠标再划过标题栏就会带着旧原点继续拖。这里按「没按键」直接结束。
+    if (event.buttons === 0) {
+      drag.current = null;
+      return;
+    }
+
     // 留出 80/60 的余量，避免拖到视口外就再也抓不到
     const maxX = Math.max(0, window.innerWidth - 80);
     const maxY = Math.max(0, window.innerHeight - 60);
@@ -95,7 +103,7 @@ function NoteFloat({ note, index }: { note: Note; index: number }) {
 
   return (
     <div className="note-float" style={{ left: position.x, top: position.y, width: WIDTH, height: HEIGHT }}>
-      <div className="note-window__card">
+      <div className="note-window__card" style={{ opacity: note.opacity }}>
         <header
           className="note-window__head note-window__head--draggable"
           onPointerDown={handlePointerDown}
@@ -118,6 +126,17 @@ function NoteFloat({ note, index }: { note: Note; index: number }) {
 
           <span className="note-window__time">{formatUpdated(note.updatedAt)}</span>
           <span className="note-window__drag" />
+
+          <button
+            type="button"
+            className="note-window__btn note-window__btn--text"
+            aria-label={`透明度 ${Math.round(note.opacity * 100)}%，点击切换`}
+            title={`透明度 ${Math.round(note.opacity * 100)}%，点击切换`}
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={() => cycleOpacity(note.id)}
+          >
+            {Math.round(note.opacity * 100)}%
+          </button>
 
           <button
             type="button"

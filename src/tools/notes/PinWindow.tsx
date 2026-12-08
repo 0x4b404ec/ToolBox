@@ -4,7 +4,7 @@ import { Textarea } from '../../design/primitives';
 import { isDesktop } from '../../services/desktop';
 import { closeCurrentWindow } from '../../services/windowControl';
 import { formatUpdated } from './format';
-import { getSnapshot, setAlwaysOnTop, setFloating, subscribe, updateBody } from './store';
+import { cycleOpacity, getSnapshot, setAlwaysOnTop, setFloating, subscribe, updateBody } from './store';
 import './notes.css';
 
 /**
@@ -41,7 +41,7 @@ export function NotePinWindow({ id }: { id: string }) {
 
   return (
     <div className="note-window">
-      <div className="note-window__card">
+      <div className="note-window__card" style={{ opacity: note.opacity }}>
         <header className="note-window__head">
           <button
             type="button"
@@ -58,6 +58,16 @@ export function NotePinWindow({ id }: { id: string }) {
           <span className="note-window__time">{formatUpdated(note.updatedAt)}</span>
           {/* 单独留一条拖动带：放在按钮容器上会吞掉点击 */}
           <span className="note-window__drag" data-tauri-drag-region />
+
+          <button
+            type="button"
+            className="note-window__btn note-window__btn--text"
+            aria-label={`透明度 ${Math.round(note.opacity * 100)}%，点击切换`}
+            title={`透明度 ${Math.round(note.opacity * 100)}%，点击切换`}
+            onClick={() => cycleOpacity(note.id)}
+          >
+            {Math.round(note.opacity * 100)}%
+          </button>
 
           <button
             type="button"
