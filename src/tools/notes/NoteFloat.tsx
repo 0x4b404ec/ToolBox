@@ -1,9 +1,10 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { Textarea } from '../../design/primitives';
 import { isDesktop } from '../../services/desktop';
 import { FloatingCard } from '../../shell/FloatingCard';
 import { formatUpdated, noteTitle } from './format';
 import {
+  createFloatingNote,
   cycleOpacity,
   getSnapshot,
   setAlwaysOnTop,
@@ -46,6 +47,25 @@ export function NoteFloatLayer() {
 }
 
 function NoteFloat({ note, index }: { note: Note; index: number }) {
+  const geometry = note.bounds ?? {
+    x: 140 + index * 28,
+    y: 120 + index * 28,
+    width: NOTE_SIZE.width,
+    height: NOTE_SIZE.height,
+  };
+
+  // 没落过位置的浮窗按 index 排布。新增一张便签会改变所有后续 index，
+  // 已有浮窗就会突然跳位并与新便签重叠；首次渲染后把当前位置固定下来。
+  useEffect(() => {
+    if (note.bounds) return;
+    setBounds(note.id, geometry);
+    // geometry 只由 bounds 或首次 index 推导，固定一次即可
+  }, [note.id, note.bounds]);
+
+  const handleCreateNew = () => {
+    createFloatingNote(geometry, { alwaysOnTop: note.alwaysOnTop });
+  };
+
   return (
     <FloatingCard
       desktop={false}
@@ -58,18 +78,14 @@ function NoteFloat({ note, index }: { note: Note; index: number }) {
       defaultSize={NOTE_SIZE}
       minSize={NOTE_MIN}
       maxSize={NOTE_MAX}
-      geometry={
-        note.bounds ?? {
-          x: 140 + index * 28,
-          y: 120 + index * 28,
-          width: NOTE_SIZE.width,
-          height: NOTE_SIZE.height,
-        }
-      }
+      geometry={geometry}
+      zIndex={1000 - index}
       onTogglePin={() => setAlwaysOnTop(note.id, !note.alwaysOnTop)}
       onCycleOpacity={() => cycleOpacity(note.id)}
       onToggleCollapse={() => toggleCollapsed(note.id)}
       onClose={() => setFloating(note.id, false)}
+      onCreateNew={handleCreateNew}
+      createNewLabel="新建便签"
       onCommitGeometry={(next) => setBounds(note.id, next)}
     >
       <Textarea

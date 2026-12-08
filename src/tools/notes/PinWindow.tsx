@@ -7,6 +7,7 @@ import { FloatingCard } from '../../shell/FloatingCard';
 import { useFloatingResizePersist } from '../../shell/useFloatingResizePersist';
 import { formatUpdated, noteTitle } from './format';
 import {
+  createFloatingNote,
   cycleOpacity,
   getSnapshot,
   setAlwaysOnTop,
@@ -59,6 +60,21 @@ export function NotePinWindow({ id }: { id: string }) {
     window.location.href = '/';
   };
 
+  const handleCreateNew = () => {
+    // screenX/screenY 是窗口的实时位置；store 里的 bounds 可能为 null 或过期，
+    // 复制它会让新便签叠在错误的地方。
+    createFloatingNote(
+      {
+        x: window.screenX,
+        y: window.screenY,
+        width: window.outerWidth || 320,
+        // 折叠态窗口只有标题栏高，新便签必须用展开后的高度
+        height: note.collapsed ? (note.bounds?.height ?? 300) : window.outerHeight || 300,
+      },
+      { alwaysOnTop: note.alwaysOnTop },
+    );
+  };
+
   return (
     <FloatingCard
       desktop={isDesktop()}
@@ -75,6 +91,8 @@ export function NotePinWindow({ id }: { id: string }) {
       onCycleOpacity={() => cycleOpacity(note.id)}
       onToggleCollapse={() => toggleCollapsed(note.id)}
       onClose={handleClose}
+      onCreateNew={handleCreateNew}
+      createNewLabel="新建便签"
       onStartResize={() => void startFloatingResize('note', note.id)}
     >
       <Textarea

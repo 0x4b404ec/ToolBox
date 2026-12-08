@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, Pin, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Pin, Plus, X } from 'lucide-react';
 import {
   useEffect,
   useRef,
@@ -34,10 +34,16 @@ export interface FloatingCardProps {
   defaultSize?: { width: number; height: number };
   /** 浏览器模拟用的初始几何，通常来自 store 里的 bounds */
   geometry?: FloatingGeometry | null;
+  /** 浏览器浮层的堆叠顺序；真实窗口由系统焦点决定，不需要这个值 */
+  zIndex?: number;
   onTogglePin: () => void;
   onCycleOpacity: () => void;
   onToggleCollapse: () => void;
   onClose: () => void;
+  /** 提供时在标题栏最左侧显示加号；只有便签用，甘特图不传 */
+  onCreateNew?: () => void;
+  /** 加号的无障碍标签，例如「新建便签」 */
+  createNewLabel?: string;
   /** 浏览器模拟：拖动或缩放结束时回写几何 */
   onCommitGeometry?: (next: FloatingGeometry) => void;
   /** 桌面端：请求系统开始缩放 */
@@ -61,10 +67,13 @@ export function FloatingCard({
   maxSize = { width: 900, height: 800 },
   defaultSize = { width: 320, height: 300 },
   geometry,
+  zIndex,
   onTogglePin,
   onCycleOpacity,
   onToggleCollapse,
   onClose,
+  onCreateNew,
+  createNewLabel = '新建',
   onCommitGeometry,
   onStartResize,
   children,
@@ -201,6 +210,7 @@ export function FloatingCard({
           top: position.y,
           width: size.width,
           height: collapsed ? FLOATING_COLLAPSED_HEIGHT : size.height,
+          zIndex,
         }
       : undefined;
 
@@ -220,6 +230,19 @@ export function FloatingCard({
           onPointerUp={handleDragUp}
           onPointerCancel={handleDragUp}
         >
+          {onCreateNew ? (
+            <button
+              type="button"
+              className="fc__btn"
+              aria-label={createNewLabel}
+              title={createNewLabel}
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={onCreateNew}
+            >
+              <Plus size={13} />
+            </button>
+          ) : null}
+
           <button
             type="button"
             className="fc__btn"

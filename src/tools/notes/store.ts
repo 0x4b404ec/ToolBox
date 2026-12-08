@@ -80,6 +80,10 @@ function normalizeOpacity(value: unknown): number {
   return Math.min(1, Math.max(0.45, value));
 }
 
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, Math.round(value)));
+}
+
 /** 兼容旧数据：早期版本只有 id/body/pinned/createdAt/updatedAt */
 function normalizeNotes(value: unknown): Note[] {
   if (!Array.isArray(value)) return [];
@@ -222,6 +226,53 @@ export function createNote(): string {
   };
 
   commit([note, ...state]);
+  return note.id;
+}
+
+/** 新建浮窗便签时与源窗口的错位，模仿原生便笺的层叠 */
+const CASCADE_OFFSET = 28;
+
+/**
+ * 从一张已浮起的便签直接新建下一张。
+ *
+ * 与 createNote() 的差别是**不复用空白便签**：浮窗上的加号对齐 Windows 原生便笺，
+ * 用户点它就是要一张新的；复用会让「当前便签还是空白」时看起来毫无反应。
+ *
+ * 时序不能反：新窗口挂载时会从 localStorage 初始化 store，
+ * 所以必须先 flush() 再 showFloatingWindow()，否则它可能读到旧数据并显示「已被删除」。
+ */
+export function createFloatingNote(
+  origin: NoteBounds | null,
+  options: { alwaysOnTop?: boolean } = {},
+): string {
+  const now = Date.now();
+  const alwaysOnTop = options.alwaysOnTop ?? true;
+  const bounds: NoteBounds | null = origin
+    ? {
+        x: origin.x + CASCADE_OFFSET,
+        y: origin.y + CASCADE_OFFSET,
+        width: clamp(origin.width, NOTE_WINDOW.minSize.width, NOTE_WINDOW.maxSize.width),
+        height: clamp(origin.height, NOTE_WINDOW.minSize.height, NOTE_WINDOW.maxSize.height),
+      }
+    : null;
+
+  const note: Note = {
+    id: createId(),
+    body: '',
+    pinned: false,
+    floating: true,
+    alwaysOnTop,
+    opacity: 1,
+    collapsed: false,
+    bounds,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  commit([note, ...state]);
+  flush();
+  void showFloatingWindow({ ...NOTE_WINDOW, id: note.id, alwaysOnTop, bounds });
+
   return note.id;
 }
 
