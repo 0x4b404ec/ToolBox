@@ -1,0 +1,247 @@
+import { isDesktop } from '../../services/desktop';
+import {
+  hideNoteWindow,
+  restoreNoteWindows,
+  setNoteWindowOnTop,
+  showNoteWindow,
+} from '../../services/noteWindow';
+import { readJson, writeJson } from '../../services/storage';
+
+/**
+ * 便签数据层。
+ *
+ * 为什么是模块级单例而不是组件 state：一张便签可能同时存在于主窗口列表、
+ * 独立便签窗口两处，两边必须读写同一份数据。状态留在组件里就会出现
+ * 「在主窗口改了，桌面上的便签还是旧内容」。
+ */
+export interface NoteBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface Note {
+  id: string;
+  body: string;
+  /** 在列表里置顶排序 */
+  pinned: boolean;
+  /** 是否以独立窗口浮在桌面 */
+  floating: boolean;
+  /** 浮窗是否置顶于所有窗口之上 */
+  alwaysOnTop: boolean;
+  /** 浮窗位置与尺寸，null 表示尚未定位 */
+  bounds: NoteBounds | null;
+  createdAt: number;
+  updatedAt: number;
+}
+
+const NOTES_KEY = 'notes';
+const SAVE_DELAY = 400;
+const CHANNEL = 'notes:changed';
+
+/** 每个窗口一个标识，用于忽略自己广播出去的事件 */
+const WINDOW_ID = Math.random().toString(36).slice(2, 10);
+
+function createId(): string {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
+  return `n_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function normalizeBounds(value: unknown): NoteBounds | null {
+  if (typeof value !== 'object' || value === null) return null;
+
+  const raw = value as Record<string, unknown>;
+  const numbers = [raw.x, raw.y, raw.width, raw.height];
+  if (!numbers.every((item) => typeof item === 'number' && Number.isFinite(item))) return null;
+
+  return { x: raw.x as number, y: raw.y as number, width: raw.width as number, height: raw.height as number };
+}
+
+/** 兼容旧数据：早期版本只有 id/body/pinned/createdAt/updatedAt */
+function normalizeNotes(value: unknown): Note[] {
+  if (!Array.isArray(value)) return [];
+  const now = Date.now();
+
+  return value
+    .filter((item): item is Record<string, unknown> => typeof item === 'object' && item !== null)
+    .map((item) => ({
+      id: typeof item.id === 'string' && item.id ? item.id : createId(),
+      body: typeof item.body === 'string' ? item.body : '',
+      pinned: item.pinned === true,
+      floating: item.floating === true,
+      // 浮窗默认置顶：用户把便签钉到桌面，意图就是别被盖住
+      alwaysOnTop: item.alwaysOnTop !== false,
+      bounds: normalizeBounds(item.bounds),
+      createdAt: typeof item.createdAt === 'number' ? item.createdAt : now,
+      updatedAt: typeof item.updatedAt === 'number' ? item.updatedAt : now,
+    }));
+}
+
+function sortNotes(notes: Note[]): Note[] {
+  return [...notes].sort((a, b) => {
+    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+    return b.updatedAt - a.updatedAt;
+  });
+}
+
+let state: Note[] = sortNotes(normalizeNotes(readJson<unknown>(NOTES_KEY, [])));
+const listeners = new Set<() => void>();
+let saveTimer: number | null = null;
+
+function notify(): void {
+  listeners.forEach((listener) => listener());
+}
+
+function persistLocal(): void {
+  writeJson(NOTES_KEY, state);
+}
+
+function scheduleSave(): void {
+  if (saveTimer !== null) window.clearTimeout(saveTimer);
+  saveTimer = window.setTimeout(() => {
+    saveTimer = null;
+    persistLocal();
+  }, SAVE_DELAY);
+}
+
+/** 立即落盘。关闭窗口、切走工具前必须调，否则最后 400ms 的输入会丢 */
+export function flush(): void {
+  if (saveTimer !== null) {
+    window.clearTimeout(saveTimer);
+    saveTimer = null;
+  }
+  persistLocal();
+}
+
+async function broadcast(notes: Note[]): Promise<void> {
+  if (!isDesktop()) return;
+  try {
+    const { emit } = await import('@tauri-apps/api/event');
+    await emit(CHANNEL, { source: WINDOW_ID, notes });
+  } catch {
+    // 通道不可用只是失去跨窗口同步，不影响本地编辑
+  }
+}
+
+/** 收到别的窗口的改动：直接替换，不再写回也不再广播，否则会来回弹 */
+function applyRemote(notes: unknown): void {
+  state = sortNotes(normalizeNotes(notes));
+  notify();
+}
+
+let syncing = false;
+
+async function ensureCrossWindowSync(): Promise<void> {
+  if (syncing) return;
+  syncing = true;
+
+  if (isDesktop()) {
+    const { listen } = await import('@tauri-apps/api/event');
+    await listen<{ source: string; notes: Note[] }>(CHANNEL, (event) => {
+      if (event.payload.source === WINDOW_ID) return;
+      applyRemote(event.payload.notes);
+    });
+  }
+
+  // 浏览器多标签页兜底：storage 事件只在「别的」文档里触发，不会形成回路
+  window.addEventListener('storage', (event) => {
+    if (event.key !== `toolbox:${NOTES_KEY}` || !event.newValue) return;
+    try {
+      applyRemote(JSON.parse(event.newValue));
+    } catch {
+      // 脏数据忽略
+    }
+  });
+}
+
+void ensureCrossWindowSync();
+
+window.addEventListener('pagehide', flush);
+window.addEventListener('beforeunload', flush);
+
+function commit(next: Note[]): void {
+  state = sortNotes(next);
+  scheduleSave();
+  notify();
+  void broadcast(state);
+}
+
+export function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function getSnapshot(): Note[] {
+  return state;
+}
+
+/** 返回新便签 id；已存在空白便签时复用它，避免连点堆出一串空壳 */
+export function createNote(): string {
+  const blank = state.find((note) => note.body.trim() === '');
+  if (blank) return blank.id;
+
+  const now = Date.now();
+  const note: Note = {
+    id: createId(),
+    body: '',
+    pinned: false,
+    floating: false,
+    alwaysOnTop: true,
+    bounds: null,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  commit([note, ...state]);
+  return note.id;
+}
+
+export function updateBody(id: string, body: string): void {
+  commit(state.map((note) => (note.id === id ? { ...note, body, updatedAt: Date.now() } : note)));
+}
+
+export function togglePinned(id: string): void {
+  commit(state.map((note) => (note.id === id ? { ...note, pinned: !note.pinned } : note)));
+}
+
+export function setAlwaysOnTop(id: string, alwaysOnTop: boolean): void {
+  commit(state.map((note) => (note.id === id ? { ...note, alwaysOnTop } : note)));
+  void setNoteWindowOnTop(id, alwaysOnTop);
+}
+
+export function setBounds(id: string, bounds: NoteBounds): void {
+  // 位置变化不算内容修改，不动 updatedAt，否则拖一下窗口便签就跳到列表第一位
+  commit(state.map((note) => (note.id === id ? { ...note, bounds } : note)));
+}
+
+export function setFloating(id: string, floating: boolean): void {
+  const note = state.find((item) => item.id === id);
+  if (!note) return;
+
+  commit(state.map((item) => (item.id === id ? { ...item, floating } : item)));
+
+  if (floating) {
+    void showNoteWindow({ id, alwaysOnTop: note.alwaysOnTop, bounds: note.bounds });
+  } else {
+    void hideNoteWindow(id);
+  }
+}
+
+export function removeNote(id: string): void {
+  const note = state.find((item) => item.id === id);
+  if (note?.floating) void hideNoteWindow(id);
+  commit(state.filter((item) => item.id !== id));
+}
+
+/** 启动时把上次浮在桌面的便签重新拉起来；浏览器里由 NoteFloatLayer 按标记直接渲染 */
+export function restoreFloatingWindows(): void {
+  const floating = state.filter((note) => note.floating);
+  if (floating.length === 0) return;
+
+  void restoreNoteWindows(
+    floating.map((note) => ({ id: note.id, alwaysOnTop: note.alwaysOnTop, bounds: note.bounds })),
+  );
+}

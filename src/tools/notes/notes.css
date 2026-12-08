@@ -68,6 +68,7 @@
 }
 
 .note-item__pin {
+  display: inline-flex;
   flex: none;
   color: var(--brand-1);
 }
@@ -171,4 +172,120 @@
   .notes__side {
     max-height: 200px;
   }
+}
+
+/* ─────────────────────── 独立便签窗口 / 桌面浮窗 ───────────────────────
+   真实窗口与浏览器模拟浮层共用这套外观。
+   外层 18px 内边距专门承载阴影：无边框窗口自身没有投影，不留这圈会被窗口边界切平。 */
+
+.note-window {
+  height: 100%;
+  padding: 18px;
+}
+
+.note-window__card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: 8px 8px 22px var(--shadow-lo), -8px -8px 22px var(--shadow-hi);
+}
+
+.note-window__card--missing {
+  align-items: center;
+  justify-content: center;
+  padding: var(--s-5);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+  text-align: center;
+}
+
+.note-window__head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: none;
+  height: 34px;
+  padding: 0 8px 0 10px;
+}
+
+.note-window__head--draggable {
+  cursor: grab;
+  /* 触摸屏上禁止把拖动解释成滚动 */
+  touch-action: none;
+}
+
+.note-window__head--draggable:active {
+  cursor: grabbing;
+}
+
+/* 拖动带单独占位：挂在按钮容器上会吞掉按钮的点击 */
+.note-window__drag {
+  flex: 1;
+  align-self: stretch;
+}
+
+.note-window__time {
+  flex: none;
+  font-size: 10px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.note-window__btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--text-3);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.note-window__btn:hover {
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--text-1);
+}
+
+/* 置顶中：图钉实心高亮，一眼看出这张便签压在别的窗口上面 */
+.note-window__btn[data-on] {
+  color: var(--brand-1);
+  background: rgba(108, 99, 255, 0.14);
+}
+
+.note-window__body {
+  flex: 1;
+  min-height: 0;
+  padding: 0 14px 12px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  resize: none;
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+}
+
+/* 卡片内不再画整块凹陷背景，但焦点必须仍然可见 */
+.note-window__body:focus-visible {
+  box-shadow: inset 0 0 0 2px rgba(108, 99, 255, 0.35);
+}
+
+/* 浏览器预览里模拟的浮窗 */
+.note-float {
+  position: fixed;
+  z-index: 60;
+}
+
+.note-item__float {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 4px;
+  vertical-align: -1px;
+  color: var(--brand-1);
 }

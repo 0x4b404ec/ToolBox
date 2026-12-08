@@ -64,3 +64,13 @@ export async function hideToTray(): Promise<void> {
   const win = await currentWindow();
   await win.hide();
 }
+
+/**
+ * 关闭当前窗口本身。
+ * 只给独立便签窗口用——主窗口的关闭按钮必须走 hideToTray，否则会把托盘一起关掉。
+ */
+export async function closeCurrentWindow(): Promise<void> {
+  if (!isDesktop()) return;
+  const win = await currentWindow();
+  await win.close();
+}
