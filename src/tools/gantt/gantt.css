@@ -118,6 +118,27 @@
   opacity: 0.9;
 }
 
+/* 条上的负责人名字。两层叠着：一层配浅色底槽，一层配渐变填充 */
+.gantt__bar-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.gantt__bar-label--on-fill {
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(56, 36, 140, 0.4);
+}
+
 .gantt__today {
   position: absolute;
   top: 0;

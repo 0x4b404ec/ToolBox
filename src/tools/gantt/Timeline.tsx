@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { addDays, dayDiff, isWeekend, parseDay, toKey, todayKey } from './date';
-import type { GanttTask, Member } from './store';
+import { memberRoleLabel, type GanttTask, type Member } from './store';
 import './gantt.css';
 
 const DAY_WIDTH = 26;
@@ -10,6 +10,8 @@ const AXIS_HEIGHT = 28;
 const BAR_HEIGHT = 18;
 const PAD_DAYS = 3;
 const MIN_DAYS = 21;
+/** 条太窄时写字只会露出一两个字，不如不写，改由左栏兜底 */
+const LABEL_MIN_WIDTH = 64;
 
 export interface TimelineProps {
   tasks: GanttTask[];
@@ -18,7 +20,24 @@ export interface TimelineProps {
 }
 
 export function Timeline({ tasks, members, onSelect }: TimelineProps) {
-  const nameById = useMemo(() => new Map(members.map((member) => [member.id, member.name])), [members]);
+  const membersById = useMemo(() => new Map(members.map((member) => [member.id, member])), [members]);
+
+  const assigneesOf = (task: GanttTask): Member[] =>
+    task.assignees
+      .map((id) => membersById.get(id))
+      .filter((member): member is Member => member !== undefined);
+
+  /** 项目经理排最前：一眼能看出这条是谁负责 */
+  const assigneeNames = (task: GanttTask): string =>
+    [...assigneesOf(task)]
+      .sort((a, b) => Number(b.role === 'manager') - Number(a.role === 'manager'))
+      .map((member) => member.name)
+      .join('、');
+
+  const assigneeDetail = (task: GanttTask): string =>
+    assigneesOf(task)
+      .map((member) => `${member.name}（${memberRoleLabel(member)}）`)
+      .join('、') || '未分配';
 
   const view = useMemo(() => {
     if (tasks.length === 0) return null;
@@ -43,27 +62,32 @@ export function Timeline({ tasks, members, onSelect }: TimelineProps) {
   const todayOffset = dayDiff(view.first, view.today);
   const showToday = todayOffset >= 0 && todayOffset < view.days.length;
 
-  const assigneeText = (task: GanttTask) =>
-    task.assignees
-      .map((id) => nameById.get(id))
-      .filter((name): name is string => Boolean(name))
-      .join('、') || '未分配';
+  // 每条任务算一次几何，名字位置只决定一次：写在条上，或者退回左栏。
+  // 两处都写会让人在同一行看到两遍同样的名字。
+  const rows = tasks.map((task) => {
+    const offset = Math.max(0, dayDiff(view.first, task.start));
+    const span = Math.max(1, dayDiff(task.start, task.end) + 1);
+    const barWidth = Math.max(6, span * DAY_WIDTH - 4);
+    const names = assigneeNames(task);
+
+    return { task, offset, barWidth, names, showLabel: names.length > 0 && barWidth >= LABEL_MIN_WIDTH };
+  });
 
   return (
     <div className="gantt">
       <div className="gantt__names">
         <div className="gantt__names-head" style={{ height: AXIS_HEIGHT }} />
-        {tasks.map((task) => (
+        {rows.map(({ task, names, showLabel }) => (
           <button
             key={task.id}
             type="button"
             className="gantt__name"
             style={{ height: ROW_HEIGHT }}
-            title={`${task.title} · ${assigneeText(task)}`}
+            title={`${task.title} · ${assigneeDetail(task)}`}
             onClick={() => onSelect?.(task)}
           >
             <span className="gantt__name-title">{task.title}</span>
-            <span className="gantt__name-sub">{assigneeText(task)}</span>
+            {showLabel ? null : <span className="gantt__name-sub">{names || '未分配'}</span>}
           </button>
         ))}
       </div>
@@ -79,30 +103,39 @@ export function Timeline({ tasks, members, onSelect }: TimelineProps) {
           </div>
 
           <div className="gantt__rows">
-            {tasks.map((task) => {
-              const offset = Math.max(0, dayDiff(view.first, task.start));
-              const span = Math.max(1, dayDiff(task.start, task.end) + 1);
+            {rows.map(({ task, offset, barWidth, names, showLabel }) => (
+              <div key={task.id} className="gantt__row" style={{ height: ROW_HEIGHT }}>
+                <button
+                  type="button"
+                  className="gantt__bar"
+                  style={{
+                    left: offset * DAY_WIDTH,
+                    width: barWidth,
+                    top: (ROW_HEIGHT - BAR_HEIGHT) / 2,
+                    height: BAR_HEIGHT,
+                  }}
+                  title={`${task.title} · ${task.progress}% · ${assigneeDetail(task)}`}
+                  aria-label={`${task.title}，${task.progress}%，${assigneeDetail(task)}`}
+                  onClick={() => onSelect?.(task)}
+                >
+                  <span className="gantt__fill" style={{ width: `${task.progress}%` }} />
 
-              return (
-                <div key={task.id} className="gantt__row" style={{ height: ROW_HEIGHT }}>
-                  <button
-                    type="button"
-                    className="gantt__bar"
-                    style={{
-                      left: offset * DAY_WIDTH,
-                      width: Math.max(6, span * DAY_WIDTH - 4),
-                      top: (ROW_HEIGHT - BAR_HEIGHT) / 2,
-                      height: BAR_HEIGHT,
-                    }}
-                    title={`${task.title} · ${task.progress}% · ${assigneeText(task)}`}
-                    aria-label={`${task.title}，${task.progress}%，${assigneeText(task)}`}
-                    onClick={() => onSelect?.(task)}
-                  >
-                    <span className="gantt__fill" style={{ width: `${task.progress}%` }} />
-                  </button>
-                </div>
-              );
-            })}
+                  {showLabel ? (
+                    <>
+                      {/* 两层同名文字：底层深色压在浅色底槽上，上层白色用 clip-path
+                          裁到已完成的宽度里，这样不管进度多少字都保持可读 */}
+                      <span className="gantt__bar-label">{names}</span>
+                      <span
+                        className="gantt__bar-label gantt__bar-label--on-fill"
+                        style={{ clipPath: `inset(0 ${100 - task.progress}% 0 0)` }}
+                      >
+                        {names}
+                      </span>
+                    </>
+                  ) : null}
+                </button>
+              </div>
+            ))}
           </div>
 
           {showToday ? (
