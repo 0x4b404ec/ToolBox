@@ -146,16 +146,6 @@ html[data-shell='desktop'] .app__backdrop {
   color: var(--text-3);
 }
 
-.launcher__tag {
-  flex: none;
-  padding: 1px 7px;
-  border-radius: var(--r-pill);
-  background: var(--surface-2);
-  color: var(--text-3);
-  font-size: 10px;
-  font-weight: 600;
-}
-
 .launcher__empty {
   display: grid;
   place-items: center;
@@ -318,15 +308,6 @@ html[data-shell='desktop'] .app__backdrop {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.sidebar__dot {
-  flex: none;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--warn);
-  opacity: 0.75;
 }
 
 .sidebar__kbd {

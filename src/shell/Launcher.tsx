@@ -85,12 +85,8 @@ export function Launcher({ recent, onOpenTool }: LauncherProps) {
               </span>
               <span className="launcher__text">
                 <strong>{tool.title}</strong>
-                <small>
-                  {CATEGORY_LABEL[tool.category]}
-                  {tool.status === 'wip' ? ' · 待实现' : ''}
-                </small>
+                <small>{CATEGORY_LABEL[tool.category]}</small>
               </span>
-              {tool.status === 'wip' ? <span className="launcher__tag">草稿</span> : null}
             </li>
           ))}
         </ul>

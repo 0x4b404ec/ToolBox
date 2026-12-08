@@ -154,8 +154,7 @@ src/
     shell.css       外壳样式
   design/           primitives/（14 个原语）、cn.ts
   tools/<tool-id>/  每个工具一个目录，默认导出接收 ToolProps
-    wip/            占位视图，所有 status: 'wip' 的工具共用
-    settings/       设置页
+    settings/       设置页（不经过注册表，由 mode 切到）
   services/         唯一允许接触桌面能力的地方
     desktop.ts      运行时判定（isDesktop）
     windowControl.ts 窗口几何、最小化、隐藏到托盘

@@ -12,13 +12,19 @@ export interface SidebarProps {
 }
 
 export function Sidebar({ mode, activeToolId, onOpenTool, onOpenLauncher, onOpenSettings }: SidebarProps) {
+  // 只渲染有工具的分类：没有实现的分类不该留一个空标题
+  const groups = CATEGORY_ORDER.map((category) => ({
+    category,
+    tools: TOOLS.filter((tool) => tool.category === category),
+  })).filter((group) => group.tools.length > 0);
+
   return (
     <nav className="sidebar" aria-label="工具导航">
       <div className="sidebar__scroll">
-        {CATEGORY_ORDER.map((category) => (
-          <div className="sidebar__group" key={category}>
-            <p className="sidebar__label">{CATEGORY_LABEL[category]}</p>
-            {TOOLS.filter((tool) => tool.category === category).map((tool) => (
+        {groups.map((group) => (
+          <div className="sidebar__group" key={group.category}>
+            <p className="sidebar__label">{CATEGORY_LABEL[group.category]}</p>
+            {group.tools.map((tool) => (
               <button
                 key={tool.id}
                 type="button"
@@ -28,7 +34,6 @@ export function Sidebar({ mode, activeToolId, onOpenTool, onOpenLauncher, onOpen
               >
                 <tool.icon size={16} aria-hidden />
                 <span className="sidebar__name">{tool.title}</span>
-                {tool.status === 'wip' ? <span className="sidebar__dot" title="待实现" /> : null}
               </button>
             ))}
           </div>
