@@ -17,6 +17,28 @@ import { addDays, toKey } from './date';
  * 和便签一样是模块级单例：主窗口与浮窗同时读同一份数据，
  * 状态留在组件里就会出现「浮窗改了，工具页还是旧的」。
  */
+export type MemberRole = 'manager' | 'implementer' | 'member' | 'custom';
+
+export const MEMBER_ROLE_LABEL: Record<MemberRole, string> = {
+  manager: '项目经理',
+  implementer: '实施人员',
+  member: '项目人员',
+  custom: '自定义',
+};
+
+export interface Member {
+  id: string;
+  name: string;
+  role: MemberRole;
+  /** role === 'custom' 时显示的角色名 */
+  customRole: string;
+}
+
+export function memberRoleLabel(member: Member): string {
+  if (member.role !== 'custom') return MEMBER_ROLE_LABEL[member.role];
+  return member.customRole.trim() || '自定义';
+}
+
 export interface GanttTask {
   id: string;
   title: string;
@@ -26,10 +48,13 @@ export interface GanttTask {
   end: string;
   /** 0-100 */
   progress: number;
+  /** 负责人，指向 members 的 id，可多选 */
+  assignees: string[];
 }
 
 export interface GanttState {
   name: string;
+  members: Member[];
   tasks: GanttTask[];
   floating: boolean;
   alwaysOnTop: boolean;
@@ -86,26 +111,62 @@ function normalizeTasks(value: unknown): GanttTask[] {
       start: item.start as string,
       end: item.end as string,
       progress: typeof item.progress === 'number' ? Math.min(100, Math.max(0, item.progress)) : 0,
+      assignees: Array.isArray(item.assignees)
+        ? item.assignees.filter((id): id is string => typeof id === 'string')
+        : [],
     }));
 }
 
+const MEMBER_ROLES: MemberRole[] = ['manager', 'implementer', 'member', 'custom'];
+
+function normalizeMembers(value: unknown): Member[] {
+  if (!Array.isArray(value)) return [];
+
+  return value
+    .filter((item): item is Record<string, unknown> => typeof item === 'object' && item !== null)
+    .filter((item) => typeof item.name === 'string' && item.name.trim().length > 0)
+    .map((item) => ({
+      id: typeof item.id === 'string' && item.id ? item.id : createId(),
+      name: (item.name as string).trim(),
+      role: MEMBER_ROLES.includes(item.role as MemberRole) ? (item.role as MemberRole) : 'member',
+      customRole: typeof item.customRole === 'string' ? item.customRole : '',
+    }));
+}
+
+/** 首次打开给一份最小的人员名单，否则「负责人」选择器是空的，看着像坏了 */
+function seedMembers(): Member[] {
+  return [
+    { id: createId(), name: '张伟', role: 'manager', customRole: '' },
+    { id: createId(), name: '李娜', role: 'implementer', customRole: '' },
+    { id: createId(), name: '王强', role: 'implementer', customRole: '' },
+  ];
+}
+
 /** 首次打开给三条示例，空着进来只看到一块空白很难理解这个工具在干什么 */
-function seedTasks(): GanttTask[] {
+function seedTasks(members: Member[]): GanttTask[] {
   const today = new Date();
-  const make = (title: string, from: number, to: number, progress: number): GanttTask => ({
+  const [manager, implA, implB] = members.map((member) => member.id);
+
+  const make = (title: string, from: number, to: number, progress: number, assignees: Array<string | undefined>): GanttTask => ({
     id: createId(),
     title,
     start: toKey(addDays(today, from)),
     end: toKey(addDays(today, to)),
     progress,
+    assignees: assignees.filter((id): id is string => Boolean(id)),
   });
 
-  return [make('需求梳理', -8, -3, 100), make('界面设计', -5, 3, 55), make('开发实现', 1, 12, 10)];
+  return [
+    make('需求梳理', -8, -3, 100, [manager]),
+    make('界面设计', -5, 3, 55, [manager, implA]),
+    make('开发实现', 1, 12, 10, [implA, implB]),
+  ];
 }
 
 function emptyState(): GanttState {
   return {
     name: '项目排期',
+    members: [],
     tasks: [],
     floating: false,
     alwaysOnTop: true,
@@ -120,6 +181,8 @@ function normalizeState(value: unknown): GanttState {
 
   return {
     name: typeof raw.name === 'string' && raw.name ? raw.name : '项目排期',
+    // 老数据没有 members：补一份示例名单，否则负责人选择器是空的
+    members: Array.isArray(raw.members) ? normalizeMembers(raw.members) : seedMembers(),
     tasks: normalizeTasks(raw.tasks),
     floating: raw.floating === true,
     alwaysOnTop: raw.alwaysOnTop !== false,
@@ -131,13 +194,20 @@ function normalizeState(value: unknown): GanttState {
 
 function loadState(): GanttState {
   const saved = readJson<unknown>(KEY, null);
-  if (saved === null) return { ...emptyState(), tasks: seedTasks() };
+  if (saved === null) {
+    const members = seedMembers();
+    return { ...emptyState(), members, tasks: seedTasks(members) };
+  }
   return normalizeState(saved);
 }
 
 let state: GanttState = loadState();
 const listeners = new Set<() => void>();
 let saveTimer: number | null = null;
+
+// 把归一化补齐的数据（例如给老数据补的人员名单）立刻写回去，
+// 否则每次启动都要重新补一遍，多窗口看到的名单还可能不一致。
+persistLocal();
 
 function notify(): void {
   listeners.forEach((listener) => listener());
@@ -235,6 +305,26 @@ export function updateTask(id: string, patch: Partial<Omit<GanttTask, 'id'>>): v
 
 export function removeTask(id: string): void {
   commit({ ...state, tasks: state.tasks.filter((task) => task.id !== id) });
+}
+
+export function addMember(input: Omit<Member, 'id'>): void {
+  commit({ ...state, members: [...state.members, { id: createId(), ...input }] });
+}
+
+export function updateMember(id: string, patch: Partial<Omit<Member, 'id'>>): void {
+  commit({ ...state, members: state.members.map((member) => (member.id === id ? { ...member, ...patch } : member)) });
+}
+
+/** 删人时必须同时从任务里摘掉，否则任务会挂在不存在的人身上 */
+export function removeMember(id: string): void {
+  commit({
+    ...state,
+    members: state.members.filter((member) => member.id !== id),
+    tasks: state.tasks.map((task) => ({
+      ...task,
+      assignees: task.assignees.filter((assignee) => assignee !== id),
+    })),
+  });
 }
 
 export function setFloating(floating: boolean): void {

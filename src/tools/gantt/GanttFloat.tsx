@@ -43,7 +43,7 @@ export function GanttFloatLayer() {
       onCommitGeometry={(next) => setBounds(next)}
     >
       <div className="gantt-card">
-        <Timeline tasks={state.tasks} />
+        <Timeline tasks={state.tasks} members={state.members} />
       </div>
     </FloatingCard>
   );

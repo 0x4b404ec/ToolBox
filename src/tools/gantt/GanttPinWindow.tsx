@@ -61,7 +61,7 @@ export function GanttPinWindow() {
       onStartResize={() => void startFloatingResize('gantt', 'board')}
     >
       <div className="gantt-card">
-        <Timeline tasks={state.tasks} />
+        <Timeline tasks={state.tasks} members={state.members} />
       </div>
     </FloatingCard>
   );

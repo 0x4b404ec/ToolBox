@@ -23,7 +23,7 @@ import type { LucideIcon } from 'lucide-react';
  * 表现为「搜索能搜到但侧栏没有」这类难查的 bug。
  */
 
-export type ToolCategory = 'dev' | 'system' | 'life';
+export type ToolCategory = 'dev' | 'manage' | 'system' | 'life';
 
 /** ready = 可用；wip = 占位，点了会显示待实现页 */
 export type ToolStatus = 'ready' | 'wip';
@@ -49,11 +49,12 @@ export interface ToolModule {
 
 export const CATEGORY_LABEL: Record<ToolCategory, string> = {
   dev: '开发',
+  manage: '管理',
   system: '系统',
   life: '生活',
 };
 
-export const CATEGORY_ORDER: ToolCategory[] = ['dev', 'system', 'life'];
+export const CATEGORY_ORDER: ToolCategory[] = ['dev', 'manage', 'system', 'life'];
 
 /** M2/M4 的工具先以 wip 占位，路由与懒加载在本阶段已经跑通 */
 const wip = (
@@ -89,8 +90,8 @@ export const TOOLS: ToolModule[] = [
   {
     id: 'gantt',
     title: '甘特图',
-    category: 'dev',
-    keywords: ['gantt', '甘特图', '排期', '计划', '进度', 'timeline', '任务'],
+    category: 'manage',
+    keywords: ['gantt', '甘特图', '排期', '计划', '进度', 'timeline', '任务', '人员'],
     icon: ChartGantt,
     status: 'ready',
     load: () => import('../tools/gantt/View'),
@@ -119,7 +120,7 @@ export const TOOLS: ToolModule[] = [
   {
     id: 'notes',
     title: '快捷便签',
-    category: 'life',
+    category: 'manage',
     keywords: ['note', '便签', '记事', '备忘', 'todo'],
     icon: StickyNote,
     status: 'ready',

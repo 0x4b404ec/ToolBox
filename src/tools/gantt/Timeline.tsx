@@ -1,25 +1,25 @@
 import { useMemo } from 'react';
 import { addDays, dayDiff, isWeekend, parseDay, toKey, todayKey } from './date';
-import type { GanttTask } from './store';
+import type { GanttTask, Member } from './store';
 import './gantt.css';
 
 const DAY_WIDTH = 26;
-const ROW_HEIGHT = 34;
+/** 行高要放下「任务名 + 负责人」两行，所以比单行表格高一些 */
+const ROW_HEIGHT = 46;
 const AXIS_HEIGHT = 28;
+const BAR_HEIGHT = 18;
 const PAD_DAYS = 3;
 const MIN_DAYS = 21;
 
 export interface TimelineProps {
   tasks: GanttTask[];
+  members: Member[];
   onSelect?: (task: GanttTask) => void;
 }
 
-/**
- * 时间轴。
- * 左侧任务名固定，右侧日期轨道横向滚动；两边行高必须一致，
- * 否则滚动后条与名字会错位（所以行高都取自 ROW_HEIGHT）。
- */
-export function Timeline({ tasks, onSelect }: TimelineProps) {
+export function Timeline({ tasks, members, onSelect }: TimelineProps) {
+  const nameById = useMemo(() => new Map(members.map((member) => [member.id, member.name])), [members]);
+
   const view = useMemo(() => {
     if (tasks.length === 0) return null;
 
@@ -43,6 +43,12 @@ export function Timeline({ tasks, onSelect }: TimelineProps) {
   const todayOffset = dayDiff(view.first, view.today);
   const showToday = todayOffset >= 0 && todayOffset < view.days.length;
 
+  const assigneeText = (task: GanttTask) =>
+    task.assignees
+      .map((id) => nameById.get(id))
+      .filter((name): name is string => Boolean(name))
+      .join('、') || '未分配';
+
   return (
     <div className="gantt">
       <div className="gantt__names">
@@ -53,10 +59,11 @@ export function Timeline({ tasks, onSelect }: TimelineProps) {
             type="button"
             className="gantt__name"
             style={{ height: ROW_HEIGHT }}
-            title={task.title}
+            title={`${task.title} · ${assigneeText(task)}`}
             onClick={() => onSelect?.(task)}
           >
-            {task.title}
+            <span className="gantt__name-title">{task.title}</span>
+            <span className="gantt__name-sub">{assigneeText(task)}</span>
           </button>
         ))}
       </div>
@@ -81,9 +88,14 @@ export function Timeline({ tasks, onSelect }: TimelineProps) {
                   <button
                     type="button"
                     className="gantt__bar"
-                    style={{ left: offset * DAY_WIDTH, width: Math.max(6, span * DAY_WIDTH - 4) }}
-                    title={`${task.title} · ${task.progress}%`}
-                    aria-label={`${task.title}，${task.progress}%`}
+                    style={{
+                      left: offset * DAY_WIDTH,
+                      width: Math.max(6, span * DAY_WIDTH - 4),
+                      top: (ROW_HEIGHT - BAR_HEIGHT) / 2,
+                      height: BAR_HEIGHT,
+                    }}
+                    title={`${task.title} · ${task.progress}% · ${assigneeText(task)}`}
+                    aria-label={`${task.title}，${task.progress}%，${assigneeText(task)}`}
                     onClick={() => onSelect?.(task)}
                   >
                     <span className="gantt__fill" style={{ width: `${task.progress}%` }} />
@@ -94,11 +106,7 @@ export function Timeline({ tasks, onSelect }: TimelineProps) {
           </div>
 
           {showToday ? (
-            <div
-              className="gantt__today"
-              style={{ left: todayOffset * DAY_WIDTH + DAY_WIDTH / 2 }}
-              aria-hidden
-            />
+            <div className="gantt__today" style={{ left: todayOffset * DAY_WIDTH + DAY_WIDTH / 2 }} aria-hidden />
           ) : null}
         </div>
       </div>

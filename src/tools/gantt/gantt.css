@@ -17,13 +17,31 @@
 }
 
 .gantt__name {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
   flex: none;
+  width: 100%;
   padding: 0 10px 0 2px;
   border: 0;
   background: transparent;
   color: var(--text-1);
-  font-size: var(--fs-sm);
   text-align: left;
+  overflow: hidden;
+}
+
+.gantt__name-title {
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 负责人一行：显示不下就省略，完整名单在 title 提示里 */
+.gantt__name-sub {
+  font-size: 10px;
+  color: var(--text-3);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -77,11 +95,9 @@
   border-bottom: 1px solid rgba(163, 177, 198, 0.14);
 }
 
-/* 任务条：底层是灰条，上层渐变填充表示进度 */
+/* 任务条：底层是灰条，上层渐变填充表示进度。位置与高度由 Timeline 按行高算 */
 .gantt__bar {
   position: absolute;
-  top: 8px;
-  height: 18px;
   padding: 0;
   border: 0;
   border-radius: var(--r-pill);
@@ -167,4 +183,87 @@
 .gantt-form__error {
   font-size: var(--fs-xs);
   color: var(--danger-text);
+}
+
+.gantt-form__hint {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+/* 负责人多选：按角色排成一行行复选框 */
+.gantt-assignees {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+}
+
+/* ─────────────────────────── 人员管理 ─────────────────────────── */
+
+.members {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.members__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 220px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.members__item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.members__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  text-align: left;
+}
+
+.members__row:hover {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.members__name {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-1);
+}
+
+.members__role {
+  flex: none;
+  font-size: 10px;
+  color: var(--text-3);
+}
+
+.members__empty {
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+
+.members__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.members__actions {
+  display: flex;
+  gap: var(--s-2);
 }
