@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { Textarea } from '../../design/primitives';
 import { isDesktop } from '../../services/desktop';
 import { startFloatingResize } from '../../services/floatingWindow';
-import { closeCurrentWindow } from '../../services/windowControl';
+import { closeCurrentWindow, focusCurrentWindow } from '../../services/windowControl';
 import { FloatingCard } from '../../shell/FloatingCard';
 import { useFloatingResizePersist } from '../../shell/useFloatingResizePersist';
 import { NOTE_COLOR_OPTIONS } from './colors';
@@ -98,6 +98,7 @@ export function NotePinWindow({ id }: { id: string }) {
       headerColor={note.color}
       colorOptions={NOTE_COLOR_OPTIONS}
       onColorChange={(color) => setColor(note.id, color)}
+      onActivate={() => void focusCurrentWindow()}
       onStartResize={() => void startFloatingResize('note', note.id)}
     >
       <Textarea

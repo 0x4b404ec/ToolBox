@@ -1,6 +1,7 @@
 import { MonitorDown, MonitorUp, Pin, Plus, Search, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Button, Card, EmptyState, IconButton, Input, Modal, Textarea } from '../../design/primitives';
+import { focusFloatingWindow } from '../../services/floatingWindow';
 import { ToolLayout } from '../../shell/ToolLayout';
 import { formatUpdated, notePreview, noteTitle } from './format';
 import {
@@ -40,9 +41,16 @@ export default function NotesView() {
     return notes.filter((note) => note.body.toLowerCase().includes(keyword));
   }, [notes, query]);
 
+  const selectNote = (id: string) => {
+    setSelectedId(id);
+    // 浮着的便签可能被别的便签盖住：从列表选中时把它提到最前
+    const note = notes.find((item) => item.id === id);
+    if (note?.floating) void focusFloatingWindow('note', id);
+  };
+
   const handleCreate = () => {
     const id = createNote();
-    setSelectedId(id);
+    selectNote(id);
     focusPending.current = true;
     setFocusTick((tick) => tick + 1);
   };
@@ -103,7 +111,7 @@ export default function NotesView() {
                     type="button"
                     className="note-item"
                     aria-current={note.id === selectedId ? 'true' : undefined}
-                    onClick={() => setSelectedId(note.id)}
+                    onClick={() => selectNote(note.id)}
                   >
                     <span className="note-item__top">
                       {note.color ? (

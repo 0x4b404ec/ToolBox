@@ -64,3 +64,13 @@ export async function closeCurrentWindow(): Promise<void> {
   const win = await currentWindow();
   await win.close();
 }
+
+/**
+ * 把当前浮窗提升为前台窗口。
+ * 点击通常由系统自动激活，这里兜底无边框/透明窗口偶发不抢焦点的情况。
+ */
+export async function focusCurrentWindow(): Promise<void> {
+  if (!isDesktop()) return;
+  const win = await currentWindow();
+  await win.setFocus();
+}

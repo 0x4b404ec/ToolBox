@@ -1,5 +1,5 @@
 import type { FloatingGeometry } from '../shell/floatingGeometry';
-import { FLOATING_COLLAPSED_HEIGHT } from '../shell/floatingGeometry';
+import { FLOATING_WINDOW_COLLAPSED_HEIGHT } from '../shell/floatingGeometry';
 import { isDesktop } from './desktop';
 
 /**
@@ -41,7 +41,8 @@ export async function showFloatingWindow(spec: FloatingSpec): Promise<void> {
 
   const { WebviewWindow } = await import('@tauri-apps/api/webviewWindow');
 
-  // 无边框 + 透明：窗口本身没有阴影，靠 CSS 在外层 padding 里画
+  // 无边框 + 透明：窗口没有系统阴影，圆角由卡片自身裁出；
+  // 不留透明外边距，否则重叠时前方窗口的透明区域会挡住下层的点击
   new WebviewWindow(labelOf(spec.kind, spec.id), {
     url: `index.html?float=${spec.kind}:${encodeURIComponent(spec.id)}`,
     title: spec.kind === 'note' ? '便签' : '甘特图',
@@ -51,7 +52,7 @@ export async function showFloatingWindow(spec: FloatingSpec): Promise<void> {
     y: spec.bounds?.y,
     minWidth: spec.minSize.width,
     // 折叠后只有标题栏高，minHeight 必须允许这个高度
-    minHeight: Math.min(spec.minSize.height, FLOATING_COLLAPSED_HEIGHT),
+    minHeight: Math.min(spec.minSize.height, FLOATING_WINDOW_COLLAPSED_HEIGHT),
     maxWidth: spec.maxSize.width,
     decorations: false,
     transparent: true,
@@ -92,9 +93,16 @@ export async function setFloatingCollapsed(
 
   const { LogicalSize } = await import('@tauri-apps/api/window');
   const width = bounds?.width ?? defaultSize.width;
-  const height = collapsed ? FLOATING_COLLAPSED_HEIGHT : (bounds?.height ?? defaultSize.height);
+  const height = collapsed ? FLOATING_WINDOW_COLLAPSED_HEIGHT : (bounds?.height ?? defaultSize.height);
 
   await win.setSize(new LogicalSize(Math.round(width), Math.round(height)));
+}
+
+/** 主窗口里选中一张已浮起的便签时，把它的窗口提到最前 */
+export async function focusFloatingWindow(kind: FloatingKind, id: string): Promise<void> {
+  if (!isDesktop()) return;
+  const win = await findWindow(kind, id);
+  if (win) await win.setFocus();
 }
 
 /** 把缩放交给系统：拖拽期间不再逐帧走 IPC，也不会出现窗口跟手不一致 */

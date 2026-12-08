@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Textarea } from '../../design/primitives';
 import { isDesktop } from '../../services/desktop';
 import { FloatingCard } from '../../shell/FloatingCard';
@@ -32,23 +32,56 @@ const NOTE_MAX = { width: 620, height: 620 };
  */
 export function NoteFloatLayer() {
   const notes = useSyncExternalStore(subscribe, getSnapshot);
+  const floating = notes.filter((note) => note.floating);
+  const ids = floating.map((note) => note.id);
+  const idKey = ids.join('|');
+  const [stack, setStack] = useState<string[]>([]);
+
+  // 层级栈：保留已有顺序，把新出现的便签放到最上层。
+  // 用 idKey 而不是 ids 做依赖，避免每次渲染生成新数组就 setState。
+  useEffect(() => {
+    setStack((previous) => {
+      const kept = previous.filter((id) => ids.includes(id));
+      const added = ids.filter((id) => !kept.includes(id)).reverse();
+      return [...kept, ...added];
+    });
+  }, [idKey]);
 
   // 桌面端每张便签都有真实窗口，这里再渲染一份就会看到两个便签
   if (isDesktop()) return null;
-
-  const floating = notes.filter((note) => note.floating);
   if (floating.length === 0) return null;
+
+  const order = stack.length > 0 ? stack : [...ids].reverse();
+  const raise = (id: string) => {
+    setStack((previous) => [...previous.filter((item) => item !== id), id]);
+  };
 
   return (
     <>
       {floating.map((note, index) => (
-        <NoteFloat key={note.id} note={note} index={index} />
+        <NoteFloat
+          key={note.id}
+          note={note}
+          index={index}
+          zIndex={100 + Math.max(0, order.indexOf(note.id))}
+          onActivate={() => raise(note.id)}
+        />
       ))}
     </>
   );
 }
 
-function NoteFloat({ note, index }: { note: Note; index: number }) {
+function NoteFloat({
+  note,
+  index,
+  zIndex,
+  onActivate,
+}: {
+  note: Note;
+  index: number;
+  zIndex: number;
+  onActivate: () => void;
+}) {
   const geometry = note.bounds ?? {
     x: 140 + index * 28,
     y: 120 + index * 28,
@@ -81,7 +114,8 @@ function NoteFloat({ note, index }: { note: Note; index: number }) {
       minSize={NOTE_MIN}
       maxSize={NOTE_MAX}
       geometry={geometry}
-      zIndex={1000 - index}
+      zIndex={zIndex}
+      onActivate={onActivate}
       onTogglePin={() => setAlwaysOnTop(note.id, !note.alwaysOnTop)}
       onCycleOpacity={() => cycleOpacity(note.id)}
       onToggleCollapse={() => toggleCollapsed(note.id)}

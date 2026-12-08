@@ -42,6 +42,8 @@ export interface FloatingCardProps {
   geometry?: FloatingGeometry | null;
   /** 浏览器浮层的堆叠顺序；真实窗口由系统焦点决定，不需要这个值 */
   zIndex?: number;
+  /** 指针按下时触发：浏览器用于置顶，桌面用于兜底聚焦 */
+  onActivate?: () => void;
   onTogglePin: () => void;
   onCycleOpacity: () => void;
   onToggleCollapse: () => void;
@@ -80,6 +82,7 @@ export function FloatingCard({
   defaultSize = { width: 320, height: 300 },
   geometry,
   zIndex,
+  onActivate,
   onTogglePin,
   onCycleOpacity,
   onToggleCollapse,
@@ -266,7 +269,11 @@ export function FloatingCard({
   const colorPickerAvailable = Boolean(onColorChange && colorOptions && colorOptions.length > 0);
 
   return (
-    <div className={host === 'window' ? 'fc-window' : 'fc-float'} style={outerStyle}>
+    <div
+      className={host === 'window' ? 'fc-window' : 'fc-float'}
+      style={outerStyle}
+      onPointerDownCapture={onActivate}
+    >
       <div className="fc__card" style={cardStyle}>
         <header
           className="fc__head"

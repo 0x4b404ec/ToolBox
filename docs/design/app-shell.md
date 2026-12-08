@@ -86,15 +86,19 @@ export interface ToolModule {
 
 **标题栏颜色**：只染标题栏，正文保持 `surface` 白底——便签的主要任务是读字，整张染色会压正文对比度。预设六色（黄 / 绿 / 粉 / 紫 / 蓝 / 灰）对齐 Windows 原生便笺，另有「恢复默认」。文字明暗由 `shell/colorTone.ts` 按 WCAG 相对亮度计算，深色自动切白字，悬停底色与分隔线同步切换。
 
-颜色存 `Note.color`（`#rrggbb` 或 `null`），属于显示偏好，**改色不动 `updatedAt`**，否则选个颜色便签就跳到列表第一位。新建浮窗便签继承当前颜色。颜色选择是标题栏**原地展开的颜色条**，不用 Popover/Dialog：便签窗口最小 220×160、折叠后只有 70px 高，任何弹层都会被窗口边界裁掉。最窄 220px 时颜色条自动换行，标题栏临时长高；折叠态不显示调色板按钮。
+颜色存 `Note.color`（`#rrggbb` 或 `null`），属于显示偏好，**改色不动 `updatedAt`**，否则选个颜色便签就跳到列表第一位。新建浮窗便签继承当前颜色。颜色选择是标题栏**原地展开的颜色条**，不用 Popover/Dialog：便签窗口最小 220×160、折叠后只剩标题栏 34px 高，任何弹层都会被窗口边界裁掉。最窄 220px 时颜色条自动换行，标题栏临时长高；折叠态不显示调色板按钮。
 
 **颜色与透明度按钮默认隐藏**，鼠标进入标题栏或用键盘聚焦时才显示；两者低频，常驻会让标题在 220px 窄窗里没有位置。隐藏用 `opacity + pointer-events`，按钮继续占位，出现时布局不跳。颜色条一旦打开就保持可见，直到选色、点完成或按 Esc，不随鼠标移出标题栏而收起。主窗口列表用一个小色点标记，颜色选择只在浮窗里做。
 
+**普通层叠与置顶是两套机制**：图钉控制 `alwaysOnTop`，置顶窗口始终压在其他普通窗口之上；图钉关闭后回到系统普通层叠。桌面上点击后方便签的任意可见区域会激活并把该窗口提到最前；浏览器预览没有多窗口，用 `NoteFloatLayer` 的层级栈模拟——`pointerdown` 把该卡片移到栈顶，`z-index` 随之升高。主窗口列表里选中一张正在浮窗的便签时也会 `setFocus()` 它的窗口，避免“列表选中了但桌面上的便签还在别人后面”。
+
+**桌面浮窗不保留透明外边距**：阴影已关闭（`--shadow-window: none`），但透明区域仍然参与鼠标命中。两张便签错开重叠时，前方窗口的 18px 透明边会挡住下方便签的可点击区域，表现为“点不到后面的便签”。所以 `.fc-window` 的 padding 为 0，窗口边界就是卡片边界；浏览器模拟浮层仍保留 18px 间距，不影响真实窗口。
+
 **标题头与折叠**：顶栏显示正文第一行作为标题（空便签显示「无标题便签」），标题区同时就是拖动区。折叠后只留标题栏，行为对齐 macOS 便签的卷起。
 
-折叠在桌面端**必须同时把真实窗口缩到标题栏高度**（`FLOATING_COLLAPSED_HEIGHT` = 34 + 18×2）。窗口是透明的，留着原来那么大的透明区域会把底下桌面的点击全部吃掉；展开时按 `bounds.height` 还原。这组数值集中放在 `shell/floatingGeometry.ts`，必须与 `floating-card.css` 里 `.fc-window` / `.fc-float` 的 padding、`.fc__head` 的高度一致。
+折叠在桌面端**必须同时把真实窗口缩到标题栏高度**。桌面端没有外边距，高度就是 `FLOATING_WINDOW_COLLAPSED_HEIGHT`（34）；浏览器模拟浮层含 18px 上下间距，用 `FLOATING_COLLAPSED_HEIGHT`（34 + 18×2 = 70）。展开时按 `bounds.height` 还原。这组数值集中放在 `shell/floatingGeometry.ts`，必须与 `floating-card.css` 里 `.fc-window` / `.fc-float` 的 padding、`.fc__head` 的高度一致。
 
-**缩放**：右下角有 16px 热区。桌面端不在拖拽里逐帧走 IPC，而是调 `startResizeDragging('SouthEast')` 把缩放交给系统，尺寸变化经 `onResized` 去抖 250ms 回写 `bounds`（`useFloatingResizePersist`）；折叠态的高度是程序设的，不参与回写，否则展开会变成 70px。范围按工具给：便签 220×160 ～ 620×620，甘特图 380×260 ～ 1000×800。
+**缩放**：右下角有 16px 热区。桌面端不在拖拽里逐帧走 IPC，而是调 `startResizeDragging('SouthEast')` 把缩放交给系统，尺寸变化经 `onResized` 去抖 250ms 回写 `bounds`（`useFloatingResizePersist`）；折叠态的高度是程序设的，不参与回写，否则展开会变成 34px。范围按工具给：便签 220×160 ～ 620×620，甘特图 380×260 ～ 1000×800。
 
 **入口**：`index.html?float=note:<id>` 或 `index.html?float=gantt:board`。主窗口与浮窗共用同一份 bundle，`App` 按查询参数决定渲染外壳还是单张卡片，不为它单独拆构建目标。
 
