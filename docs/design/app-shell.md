@@ -184,7 +184,7 @@ src-tauri/          托盘、单实例、窗口配置、少量 Rust 命令
 | --- | --- | --- |
 | M0 | 令牌 + 14 个原语 + 验收页 | 已完成 |
 | **M1a** | 三态窗口状态机、唤出面板、命令面板、侧栏、工具注册表、设置页 | **已完成**（浏览器内验证，桌面运行时未验证） |
-| M1b | 托盘、全局热键、`src-tauri` 落地、NSIS 前置配置 | 未开始，等 Rust 工具链 |
+| M1b | 托盘、全局热键、`src-tauri` 落地、NSIS 前置配置 | **脚手架与 exe 已完成**：Rust 1.100.1 + VS Build Tools 2026，`cargo check` 通过，`tauri build --no-bundle` 产出 `toolbox.exe`（6.3 MB，启动正常）；托盘 / 热键 / 单实例仍未做 |
 | **M2** | 骨架工具：JSON 格式化、番茄钟 | **已完成**（浏览器内验证） |
 | M2+ | 快捷便签、甘特图（均支持独立桌面浮窗） | **已完成**（浏览器内验证；真实多窗口待 M1b） |
 | M2 剩余 | 剪贴板历史 | 未开始，需要后台监听能力（M1b 的 clipboard 插件） |
@@ -231,12 +231,27 @@ M2 的两个工具也已验证：JSON 格式化能即时解析、按词法着色
 
 **为什么 JSON 用「输入即格式化」而不是按钮触发**：手动格式化工具有一半时间花在「改一个字符再点一次」上。代价是不完整的 JSON 会立刻报错，所以错误提示做成行内红条而不是阻塞式弹窗。
 
-## 待办前置条件
+## 桌面运行环境（已就位）
 
-M1 开工前需要在本机装好：
+前端与桌面壳现在都能跑：
 
-1. `rustup`（含 `stable-x86_64-pc-windows-msvc`）
-2. Visual Studio Build Tools 的「使用 C++ 的桌面开发」工作负载
-3. 可选：Node 升到 20.19+ 或 22.12+，之后可以把 Vite 与 plugin-react 都升到最新
+| 依赖 | 状态 |
+| --- | --- |
+| Node 20.10 / npm 10.2 | 已有 |
+| Visual Studio Build Tools 2026（VC Tools x64 + Windows SDK） | 已装于 `C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools` |
+| rustup + stable-x86_64-pc-windows-msvc | 已装于 `%USERPROFILE%\.cargo`（用户级，无需管理员） |
+| `@tauri-apps/cli` 2.13.0 | 已加为 devDependency |
 
-装完之后 `npm run tauri dev` 才能跑通，`src-tauri/` 与 `tauri.conf.json` 在那时一并创建，不在前端仓库里预先放空壳目录。
+**常用命令**：
+
+| 命令 | 作用 |
+| --- | --- |
+| `npm run dev` | 只跑前端，浏览器验证 UI（最快） |
+| `npm run tauri dev` | 桌面壳 + 前端热更新。**先停掉 `npm run dev`**，否则 1420 端口被占，`beforeDevCommand` 会失败 |
+| `npm run build:exe` | 出 exe 与 NSIS 安装包 |
+
+**`src-tauri` 已建**，内含 `tauri.conf.json`（无边框 + 透明 + `shadow: false`，初始 640×420）、`Cargo.toml`（crate 名 `toolbox`，release 开 LTO）与 `capabilities/default.json`（窗口 size/置顶/隐藏/最小化/关闭/缩放 + 创建 webview 窗口的权限）。
+
+**还没做的**：托盘、全局热键、单实例、真实浮窗验证、开机自启、系统通知。这些是 M1b 的剩余部分，需要 `lib.rs` 里加插件与托盘构建逻辑。
+
+Node 想升到 20.19+ 的话，之后可以把 Vite 与 plugin-react 都升到最新；不升也能跑。

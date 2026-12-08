@@ -6,7 +6,7 @@
 
 Windows 桌面小工具集合。常驻托盘、热键唤出、单窗口承载多工具。
 
-当前状态：外壳三态与注册表完成，可用工具四个（JSON 格式化、番茄钟、快捷便签、甘特图）。便签与甘特图共用 `src/shell/FloatingCard.tsx` 作为桌面浮窗外壳，改窗口行为只改这一处。未接入 `src-tauri`，因为本机没有 Rust 工具链，所以托盘、全局热键、剪贴板监听、真实多窗口都还没做——进度以 `docs/design/app-shell.md` 的里程碑表为准，不要在别处另记一份。
+当前状态：外壳三态、注册表、四个可用工具（JSON 格式化、番茄钟、快捷便签、甘特图）都已打通；`src-tauri` 已建，能构建出可运行的 `toolbox.exe`。托盘、全局热键、单实例、真实浮窗验证仍待做——进度以 `docs/design/app-shell.md` 的里程碑表为准，不要在别处另记一份。
 
 ## 技术栈与版本约束
 
@@ -18,6 +18,7 @@ Windows 桌面小工具集合。常驻托盘、热键唤出、单窗口承载多
 | @vitejs/plugin-react | 4.7.0 | 固定版本，5.x 要求 Node 20.19+ |
 | 样式 | 手写 CSS + CSS 变量 | 不用 Tailwind，理由见 `docs/design/app-shell.md` 决策记录 |
 | 图标 | lucide-react | 线宽统一 1.75，不混用其他图标集 |
+| Tauri | 2.13 / Rust 1.100 | 桌面壳。VS Build Tools 2026 与 rustup 已就位，`npm run build:exe` 可出包 |
 
 ## 硬性约束
 
