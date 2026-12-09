@@ -50,6 +50,8 @@ export interface GanttTask {
   progress: number;
   /** 负责人，指向 members 的 id，可多选 */
   assignees: string[];
+  /** 归档时间；null 表示仍在时间轴上 */
+  archivedAt: number | null;
 }
 
 export interface GanttState {
@@ -114,6 +116,10 @@ function normalizeTasks(value: unknown): GanttTask[] {
       assignees: Array.isArray(item.assignees)
         ? item.assignees.filter((id): id is string => typeof id === 'string')
         : [],
+      archivedAt:
+        typeof item.archivedAt === 'number' && Number.isFinite(item.archivedAt)
+          ? item.archivedAt
+          : null,
     }));
 }
 
@@ -154,6 +160,7 @@ function seedTasks(members: Member[]): GanttTask[] {
     end: toKey(addDays(today, to)),
     progress,
     assignees: assignees.filter((id): id is string => Boolean(id)),
+    archivedAt: null,
   });
 
   return [
@@ -295,12 +302,31 @@ export function getSnapshot(): GanttState {
   return state;
 }
 
-export function addTask(input: Omit<GanttTask, 'id'>): void {
-  commit({ ...state, tasks: [...state.tasks, { id: createId(), ...input }] });
+export function addTask(input: Omit<GanttTask, 'id' | 'archivedAt'>): void {
+  commit({ ...state, tasks: [...state.tasks, { id: createId(), archivedAt: null, ...input }] });
 }
 
 export function updateTask(id: string, patch: Partial<Omit<GanttTask, 'id'>>): void {
   commit({ ...state, tasks: state.tasks.map((task) => (task.id === id ? { ...task, ...patch } : task)) });
+}
+
+/** 归档不是删除：任务离开时间轴，但仍保留在归档列表里，可随时恢复 */
+export function archiveTask(id: string): void {
+  commit({
+    ...state,
+    tasks: state.tasks.map((task) =>
+      task.id === id ? { ...task, archivedAt: Date.now() } : task,
+    ),
+  });
+}
+
+export function restoreTask(id: string): void {
+  commit({
+    ...state,
+    tasks: state.tasks.map((task) =>
+      task.id === id && task.archivedAt !== null ? { ...task, archivedAt: null } : task,
+    ),
+  });
 }
 
 export function removeTask(id: string): void {

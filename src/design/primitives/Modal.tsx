@@ -33,7 +33,7 @@ export function Modal({ open, onClose, title, children, footer }: ModalProps) {
     >
       <DialogContent
         showCloseButton={false}
-        className="gap-0 overflow-hidden bg-card p-0 shadow-none sm:max-w-[520px]"
+        className="gap-0 max-h-[calc(100vh-2rem)] overflow-y-auto bg-card p-0 shadow-none sm:max-w-[520px]"
       >
         <DialogHeader className="flex-row items-center justify-between border-b px-6 py-4 text-left">
           <DialogTitle className="text-base font-semibold">{title}</DialogTitle>

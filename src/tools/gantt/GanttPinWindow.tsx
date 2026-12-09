@@ -1,17 +1,15 @@
-import { useSyncExternalStore } from 'react';
 import { isDesktop } from '../../services/desktop';
 import { startFloatingResize } from '../../services/floatingWindow';
 import { closeCurrentWindow } from '../../services/windowControl';
 import { FloatingCard } from '../../shell/FloatingCard';
 import { useFloatingResizePersist } from '../../shell/useFloatingResizePersist';
-import { Timeline } from './Timeline';
+import { GanttFloatingBody, useGanttEditor } from './GanttEditor';
 import {
   cycleOpacity,
   getSnapshot,
   setAlwaysOnTop,
   setBounds,
   setFloating,
-  subscribe,
   toggleCollapsed,
 } from './store';
 import './gantt.css';
@@ -21,7 +19,8 @@ const MAX = { width: 1000, height: 800 };
 
 /** 独立甘特图窗口，入口 `index.html?float=gantt:board` */
 export function GanttPinWindow() {
-  const state = useSyncExternalStore(subscribe, getSnapshot);
+  const editor = useGanttEditor();
+  const state = editor.state;
 
   useFloatingResizePersist(
     () => {
@@ -47,7 +46,7 @@ export function GanttPinWindow() {
       desktop={isDesktop()}
       host="window"
       title="甘特图"
-      meta={`${state.tasks.length} 个任务`}
+      meta={`${editor.activeTasks.length} 个任务`}
       opacity={state.opacity}
       collapsed={state.collapsed}
       alwaysOnTop={state.alwaysOnTop}
@@ -60,9 +59,7 @@ export function GanttPinWindow() {
       onClose={handleClose}
       onStartResize={() => void startFloatingResize('gantt', 'board')}
     >
-      <div className="gantt-card">
-        <Timeline tasks={state.tasks} members={state.members} />
-      </div>
+      <GanttFloatingBody editor={editor} />
     </FloatingCard>
   );
 }

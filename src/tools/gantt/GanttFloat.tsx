@@ -1,14 +1,11 @@
-import { useSyncExternalStore } from 'react';
 import { isDesktop } from '../../services/desktop';
 import { FloatingCard } from '../../shell/FloatingCard';
-import { Timeline } from './Timeline';
+import { GanttFloatingBody, useGanttEditor } from './GanttEditor';
 import {
   cycleOpacity,
-  getSnapshot,
   setAlwaysOnTop,
   setBounds,
   setFloating,
-  subscribe,
   toggleCollapsed,
 } from './store';
 import './gantt.css';
@@ -19,7 +16,8 @@ const MAX = { width: 1000, height: 800 };
 
 /** 浏览器预览下的甘特图浮窗，与便签用的是同一个 FloatingCard */
 export function GanttFloatLayer() {
-  const state = useSyncExternalStore(subscribe, getSnapshot);
+  const editor = useGanttEditor();
+  const state = editor.state;
 
   if (isDesktop() || !state.floating) return null;
 
@@ -28,7 +26,7 @@ export function GanttFloatLayer() {
       desktop={false}
       host="fixed"
       title="甘特图"
-      meta={`${state.tasks.length} 个任务`}
+      meta={`${editor.activeTasks.length} 个任务`}
       opacity={state.opacity}
       collapsed={state.collapsed}
       alwaysOnTop={state.alwaysOnTop}
@@ -42,9 +40,7 @@ export function GanttFloatLayer() {
       onClose={() => setFloating(false)}
       onCommitGeometry={(next) => setBounds(next)}
     >
-      <div className="gantt-card">
-        <Timeline tasks={state.tasks} members={state.members} />
-      </div>
+      <GanttFloatingBody editor={editor} />
     </FloatingCard>
   );
 }
