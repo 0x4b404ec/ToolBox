@@ -7,6 +7,7 @@ const DAY_WIDTH = 26;
 /** 行高要放下「任务名 + 负责人」两行，所以比单行表格高一些 */
 const ROW_HEIGHT = 46;
 const AXIS_HEIGHT = 28;
+const MONTH_HEIGHT = 18;
 const BAR_HEIGHT = 18;
 const PAD_DAYS = 3;
 const MIN_DAYS = 21;
@@ -50,9 +51,36 @@ export function Timeline({ tasks, members, onSelect }: TimelineProps) {
     const end = addDays(parseDay(last), PAD_DAYS);
     const total = Math.max(MIN_DAYS, dayDiff(toKey(start), toKey(end)) + 1);
 
+    const days = Array.from({ length: total }, (_, index) => addDays(start, index));
+
+    // 月份分组：跨月时给出「2026年12月」这样的标签，跨年再带上新年份
+    const months: { key: string; label: string; full: string; days: number }[] = [];
+    let previousYear: number | null = null;
+
+    for (const day of days) {
+      const year = day.getFullYear();
+      const month = day.getMonth() + 1;
+      const key = `${year}-${month}`;
+      const last = months.at(-1);
+
+      if (last?.key === key) {
+        last.days += 1;
+        continue;
+      }
+
+      months.push({
+        key,
+        label: previousYear === year ? `${month}月` : `${year}年${month}月`,
+        full: `${year}年${month}月`,
+        days: 1,
+      });
+      previousYear = year;
+    }
+
     return {
       first: toKey(start),
-      days: Array.from({ length: total }, (_, index) => addDays(start, index)),
+      days,
+      months,
       today: todayKey(),
     };
   }, [tasks]);
@@ -76,7 +104,7 @@ export function Timeline({ tasks, members, onSelect }: TimelineProps) {
   return (
     <div className="gantt">
       <div className="gantt__names">
-        <div className="gantt__names-head" style={{ height: AXIS_HEIGHT }} />
+        <div className="gantt__names-head" style={{ height: MONTH_HEIGHT + AXIS_HEIGHT }} />
         {rows.map(({ task, names, showLabel }) => (
           <button
             key={task.id}
@@ -94,9 +122,27 @@ export function Timeline({ tasks, members, onSelect }: TimelineProps) {
 
       <div className="gantt__scroll">
         <div className="gantt__canvas" style={{ width: view.days.length * DAY_WIDTH }}>
+          <div className="gantt__months" style={{ height: MONTH_HEIGHT }}>
+            {view.months.map((month) => (
+              <div
+                key={month.key}
+                className="gantt__month"
+                style={{ width: month.days * DAY_WIDTH }}
+                title={month.full}
+              >
+                {month.label}
+              </div>
+            ))}
+          </div>
+
           <div className="gantt__axis" style={{ height: AXIS_HEIGHT }}>
             {view.days.map((day) => (
-              <div key={day.getTime()} className="gantt__day" data-weekend={isWeekend(day) || undefined}>
+              <div
+                key={day.getTime()}
+                className="gantt__day"
+                data-weekend={isWeekend(day) || undefined}
+                title={`${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`}
+              >
                 {day.getDate()}
               </div>
             ))}

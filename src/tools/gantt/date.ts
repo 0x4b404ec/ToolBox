@@ -35,7 +35,7 @@ export function todayKey(): string {
 
 export function formatDay(value: string): string {
   const date = parseDay(value);
-  return `${date.getMonth() + 1}月${date.getDate()}日`;
+  return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
 }
 
 export function isWeekend(date: Date): boolean {

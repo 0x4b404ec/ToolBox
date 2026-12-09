@@ -45,10 +45,10 @@ interface MemberDraft {
 
 const EMPTY_MEMBER: MemberDraft = { id: null, name: '', role: 'implementer', customRole: '' };
 
-/** 归档列表里的日期：只到月日，年份对归档浏览意义不大 */
+/** 归档列表里的日期：跨年也看得清是哪一年 */
 function formatArchived(timestamp: number): string {
   const date = new Date(timestamp);
-  return `${date.getMonth() + 1}月${date.getDate()}日`;
+  return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
 }
 
 /**
@@ -473,7 +473,9 @@ export function GanttEditorModals({ editor }: { editor: GanttEditor }) {
               <li key={task.id} className="gantt-archive__item">
                 <div className="gantt-archive__info">
                   <strong>{task.title}</strong>
-                  <span>
+                  <span
+                    title={`${formatDay(task.start)} – ${formatDay(task.end)} · 归档于 ${formatArchived(task.archivedAt ?? Date.now())}`}
+                  >
                     {formatDay(task.start)} – {formatDay(task.end)} · 归档于{' '}
                     {formatArchived(task.archivedAt ?? Date.now())}
                   </span>

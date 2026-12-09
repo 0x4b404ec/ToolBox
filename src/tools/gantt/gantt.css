@@ -67,6 +67,25 @@
   border-bottom: 1px solid var(--border);
 }
 
+.gantt__months {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+}
+
+.gantt__month {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  overflow: hidden;
+  border-right: 1px solid var(--border);
+  color: var(--text-2);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .gantt__day {
   display: grid;
   place-items: center;
