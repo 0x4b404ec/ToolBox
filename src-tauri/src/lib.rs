@@ -45,6 +45,10 @@ pub fn run() {
         .plugin(tauri_plugin_autostart::Builder::new().app_name("ToolBox").build())
         // 设置页的 GitHub 链接交给系统默认浏览器打开，不在应用内新开 webview
         .plugin(tauri_plugin_opener::init())
+        // 自动更新：签名与 endpoint 在 tauri.conf.json 的 plugins.updater 里
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        // 安装完成后重启应用
+        .plugin(tauri_plugin_process::init())
         .setup(|app| {
             if cfg!(debug_assertions) {
                 app.handle().plugin(

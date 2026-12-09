@@ -10,8 +10,15 @@ export const AUTHOR_PROFILE = 'https://github.com/0x4b404ec';
 export const PROJECT_REPO = 'https://github.com/0x4b404ec/ToolBox';
 export const PROJECT_README = `${PROJECT_REPO}#readme`;
 export const PROJECT_ISSUES = `${PROJECT_REPO}/issues/new`;
+export const PROJECT_RELEASES = `${PROJECT_REPO}/releases/latest`;
 
-const ALLOWED = new Set([AUTHOR_PROFILE, PROJECT_REPO, PROJECT_README, PROJECT_ISSUES]);
+const ALLOWED = new Set([
+  AUTHOR_PROFILE,
+  PROJECT_REPO,
+  PROJECT_README,
+  PROJECT_ISSUES,
+  PROJECT_RELEASES,
+]);
 
 export async function openExternal(url: string): Promise<void> {
   if (!ALLOWED.has(url)) return;

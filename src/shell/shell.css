@@ -419,6 +419,19 @@ html[data-shell='desktop'] .app__backdrop {
   color: var(--text-3);
 }
 
+.settings__update-notes {
+  white-space: pre-wrap;
+}
+
+.settings__update-error {
+  color: var(--danger-text) !important;
+}
+
+.settings__update .settings__link {
+  align-self: flex-start;
+  margin-top: 2px;
+}
+
 .settings__update + .settings__row {
   border-top: 1px solid var(--border);
 }

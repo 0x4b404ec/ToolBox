@@ -175,27 +175,20 @@ export interface ToolModule {
 
 ## 更新
 
-**已实现：更新检查。** 构建时用 `vite define` 把版本号、git 短提交号、提交时间注入前端，设置页拿它和 GitHub 公开 API 的远端 HEAD 比较，得出四种关系：
+**已实现：自动更新安装包（不是前端热替换）。** 接官方 `tauri-plugin-updater`：
 
-| relation | 含义 |
-| --- | --- |
-| `behind` | 远端有新提交 |
-| `ahead` | 本地有未推送的提交 |
-| `same` | 一致 |
-| `unknown` | 构建缺少提交信息（例如 CI 浅克隆没取到） |
+- 构建时 `bundle.createUpdaterArtifacts: true` 生成签名过的安装包与 `.sig`；
+- CI 用 tauri-action 额外上传 `latest.json`；
+- 应用侧 `check()` → `downloadAndInstall()`（Windows `passive` 模式）→ 安装器退出应用并重启；
+- endpoint 为 `https://github.com/0x4b404ec/ToolBox/releases/latest/download/latest.json`。
 
-只比 sha 会误报——本地比远端新时 sha 也不同。所以按**提交时间**判断方向，构建号缺失时不做判断。数据源是公开 API，未登录限流 60 次/小时，只适合手动点「检查更新」。
+**签名密钥**：公钥在 `tauri.conf.json` 的 `plugins.updater.pubkey`；私钥在本机 `~/.tauri/toolbox.key`，只允许放进仓库 Secret，绝不能提交。私钥丢失后，已安装用户无法再收到更新。
 
-**未实现：自动更新（热更）。** Tauri 没有「热替换 JS」这种玩法，标准路径是下载新的安装包再重启：
+**首次升级限制**：带更新器的版本必须手动安装一次；旧的 `v0.2.1` 没有 updater，不能自己升级自己。
 
-1. 接 `tauri-plugin-updater`（Rust + JS 两侧）
-2. `bundle.createUpdaterArtifacts: true`，构建时额外产出 `.nsis.zip` 和 `latest.json`
-3. `tauri signer generate` 生成密钥对：公钥写进 `tauri.conf.json` 的 `plugins.updater.pubkey`，私钥放 CI secret
-4. 应用侧 `check()` → `downloadAndInstall()` → 重启
+**本机网络**：官方 endpoint 与安装包资产都在 `github.com` 下，这台机器访问该域名被阻断，所以自动更新需要代理；检查失败时设置页会给出「手动下载安装包」链接。`api.github.com` 的提交/发布查询不再承担更新安装职责。
 
-前两步随时可做；第三步需要一次性生成密钥并配进仓库 secret，第四步才有意义。现在 Release 还是 draft、没有 `latest.json`，所以界面只能提示「有新提交」，还走不到下载。
-
-真要「只换前端资源」的热替换，得自建 asset 协议从用户目录加载 dist，属于非受支持用法，且绕过了签名校验，风险大于收益。
+真正的「只换前端资源」热替换仍然不做：需要自建 asset 协议从用户目录加载 dist，绕过 Tauri 的打包与签名校验，风险大于收益。构建时注入的版本号、git 提交号与构建时间继续用于关于页底部展示。
 
 ## 设置页与关于
 

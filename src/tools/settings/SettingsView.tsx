@@ -4,15 +4,21 @@ import appIcon from '../../assets/app-icon.png';
 import { Button, Card, Toggle } from '../../design/primitives';
 import { isAutostartEnabled, setAutostart as applyAutostart } from '../../services/autostart';
 import {
+  checkAppUpdate,
+  installAppUpdate,
+  type AvailableUpdate,
+} from '../../services/appUpdater';
+import {
   AUTHOR_PROFILE,
   PROJECT_ISSUES,
   PROJECT_README,
+  PROJECT_RELEASES,
   PROJECT_REPO,
   openExternal,
 } from '../../services/externalLinks';
 import { readJson, writeJson } from '../../services/storage';
 import { ACCENT_OPTIONS, loadAccent, saveAccent, type AccentTheme } from '../../services/theme';
-import { checkForUpdates, formatBuildDate, type UpdateCheck } from '../../services/updates';
+import { formatBuildDate } from '../../services/updates';
 import { ToolLayout } from '../../shell/ToolLayout';
 
 export interface SettingsViewProps {
@@ -30,6 +36,10 @@ interface Prefs {
 
 const DEFAULT_PREFS: Prefs = { autostart: false, clipboardHistory: true };
 
+function formatSize(bytes: number): string {
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 /**
  * 设置页。
  *
@@ -45,8 +55,15 @@ export function SettingsView({ hotkey, desktop, onOpenTool }: SettingsViewProps)
   const [autostartBusy, setAutostartBusy] = useState(false);
   const [autostartError, setAutostartError] = useState<string | null>(null);
 
-  const [checking, setChecking] = useState(false);
-  const [updateInfo, setUpdateInfo] = useState<UpdateCheck | null>(null);
+  const [updateState, setUpdateState] = useState<
+    'idle' | 'checking' | 'available' | 'current' | 'installing' | 'error'
+  >('idle');
+  const [availableUpdate, setAvailableUpdate] = useState<AvailableUpdate | null>(null);
+  const [updateError, setUpdateError] = useState<string | null>(null);
+  const [updateProgress, setUpdateProgress] = useState<{
+    downloaded: number;
+    total: number | null;
+  } | null>(null);
 
   useEffect(() => {
     if (!desktop) return;
@@ -74,10 +91,48 @@ export function SettingsView({ hotkey, desktop, onOpenTool }: SettingsViewProps)
   };
 
   const handleCheck = async () => {
-    setChecking(true);
-    const result = await checkForUpdates();
-    setUpdateInfo(result);
-    setChecking(false);
+    setUpdateError(null);
+    setAvailableUpdate(null);
+    setUpdateProgress(null);
+
+    if (!desktop) {
+      setUpdateError('浏览器预览不支持应用更新');
+      setUpdateState('error');
+      return;
+    }
+
+    setUpdateState('checking');
+    const result = await checkAppUpdate();
+
+    if (result.error) {
+      setUpdateError(result.error);
+      setUpdateState('error');
+      return;
+    }
+
+    if (result.update) {
+      setAvailableUpdate(result.update);
+      setUpdateState('available');
+    } else {
+      setUpdateState('current');
+    }
+  };
+
+  const handleInstall = async () => {
+    if (!availableUpdate) return;
+
+    setUpdateError(null);
+    setUpdateProgress({ downloaded: 0, total: null });
+    setUpdateState('installing');
+
+    const result = await installAppUpdate((downloaded, total) => {
+      setUpdateProgress({ downloaded, total });
+    });
+
+    if (!result.ok) {
+      setUpdateError(result.error ?? '更新安装失败');
+      setUpdateState('error');
+    }
   };
 
   const update = (patch: Partial<Prefs>) => {
@@ -121,6 +176,27 @@ export function SettingsView({ hotkey, desktop, onOpenTool }: SettingsViewProps)
       : prefs.autostart
         ? '已注册到任务管理器启动项'
         : '登录 Windows 后自动启动，可在任务管理器启动项中查看';
+
+  const updateHint =
+    !desktop
+      ? '浏览器预览不支持应用更新'
+      : updateState === 'checking'
+        ? '正在检查…'
+        : updateState === 'installing'
+          ? '正在下载并安装…'
+          : updateState === 'available' && availableUpdate
+            ? `发现新版本 v${availableUpdate.version}`
+            : updateState === 'current'
+              ? '已是最新版本'
+              : updateState === 'error'
+                ? '更新检查失败，可重试'
+                : '通过 Release 自动下载并安装新版本';
+
+  const progressText = updateProgress
+    ? updateProgress.total
+      ? `${formatSize(updateProgress.downloaded)} / ${formatSize(updateProgress.total)}`
+      : `已下载 ${formatSize(updateProgress.downloaded)}`
+    : '';
 
   return (
     <ToolLayout title="设置" description="改动即时保存到本地，没有确认按钮。">
@@ -220,40 +296,57 @@ export function SettingsView({ hotkey, desktop, onOpenTool }: SettingsViewProps)
 
         <div className="settings__row">
           <div>
-            <strong>检查更新</strong>
-            <span>检查是否有新版本可用</span>
+            <strong>应用更新</strong>
+            <span>{updateHint}</span>
           </div>
-          <Button variant="secondary" size="sm" onClick={handleCheck} disabled={checking}>
-            {checking ? '检查中…' : '检查更新'}
-          </Button>
+          {updateState === 'available' ? (
+            <Button variant="primary" size="sm" onClick={handleInstall}>
+              下载并安装
+            </Button>
+          ) : (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleCheck}
+              disabled={updateState === 'checking' || updateState === 'installing'}
+            >
+              {updateState === 'checking' ? '检查中…' : '检查更新'}
+            </Button>
+          )}
         </div>
 
-        {updateInfo?.error ? <p className="settings__error">检查失败：{updateInfo.error}</p> : null}
-
-        {updateInfo && !updateInfo.error ? (
+        {updateState === 'available' && availableUpdate ? (
           <div className="settings__update">
-            {updateInfo.relation === 'behind' && updateInfo.latestCommit ? (
-              <>
-                <p>
-                  <strong>有新提交</strong> {updateInfo.latestCommit.sha} · {updateInfo.latestCommit.message}
-                </p>
-                <span>提交时间 {formatBuildDate(updateInfo.latestCommit.date)}</span>
-              </>
-            ) : updateInfo.relation === 'ahead' ? (
-              <p>本地领先远端（{updateInfo.currentCommit} 未推送）</p>
-            ) : updateInfo.relation === 'same' ? (
-              <p>已是最新构建（{updateInfo.currentCommit}）</p>
-            ) : (
-              <p>无法比较：本地构建缺少提交信息</p>
-            )}
+            <p>
+              <strong>发现新版本 v{availableUpdate.version}</strong>
+            </p>
+            {availableUpdate.date ? (
+              <span>发布于 {formatBuildDate(availableUpdate.date)}</span>
+            ) : null}
+            {availableUpdate.body ? (
+              <span className="settings__update-notes">{availableUpdate.body}</span>
+            ) : null}
+          </div>
+        ) : null}
 
-            {updateInfo.latestRelease ? (
-              <span>
-                最新发布 {updateInfo.latestRelease.tag} · {formatBuildDate(updateInfo.latestRelease.publishedAt)}
-              </span>
-            ) : (
-              <span>还没有已发布的版本（CI 产物默认是草稿）</span>
-            )}
+        {updateState === 'installing' ? (
+          <div className="settings__update">
+            <p>正在下载并安装{availableUpdate ? ` v${availableUpdate.version}` : ''}…</p>
+            <span>{progressText || '准备下载…'}</span>
+          </div>
+        ) : null}
+
+        {updateError ? (
+          <div className="settings__update">
+            <p className="settings__update-error">更新失败：{updateError}</p>
+            <a
+              className="settings__link"
+              href={PROJECT_RELEASES}
+              onClick={(event) => openLink(event, PROJECT_RELEASES)}
+            >
+              手动下载安装包
+              <ArrowUpRight size={13} aria-hidden />
+            </a>
           </div>
         ) : null}
 

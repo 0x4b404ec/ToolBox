@@ -34,21 +34,31 @@ npm run typecheck  # 只做类型检查
 
 ## 发布
 
-本地出包：`npm run build:exe`（`tsc` → `vite build` → `cargo build --release` → NSIS）。
+本地出包：`npm run build:exe`（`tsc` → `vite build` → `cargo build --release` → NSIS）。带更新器后，本地打包需要 `TAURI_SIGNING_PRIVATE_KEY` 指向私钥文件，否则签名阶段会失败；本机 NSIS 下载仍受网络限制，实际以 CI 产物为准。
 
 版本发布走 GitHub Actions，**打 tag 即触发**：
 
 ```bash
-git tag v0.2.0
+git tag v0.3.0
 git push origin main --tags
 ```
 
-工作流 `.github/workflows/release.yml` 会依次：把 tag 号（去掉 `v`）写进 `src-tauri/tauri.conf.json` 的 `version` → `npm ci` → `tauri build --bundles nsis` → **直接创建正式 Release** 并附上安装包。
+发布前需要在仓库 Secrets 里配置：
 
-两点约定：
+| Secret | 值 |
+| --- | --- |
+| `TAURI_SIGNING_PRIVATE_KEY` | `~/.tauri/toolbox.key` 的完整内容 |
+| `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | 私钥密码；当前生成的密钥没有密码，可留空 |
 
-- **tag 号必须与语义化版本一致**（`v0.2.0` → `0.2.0`）。版本号只有 tag 一个来源，不手动改 `tauri.conf.json`，免得安装包版本和 tag 对不上。
-- **构建成功即公开**。之前是 draft + 人工确认，现在改成直接发布——代价是如果 CI 出来的包装不上，所有人都会先看到。所以打 tag 之前本地至少跑一次 `npm run build:exe` 并启动确认。
+工作流 `.github/workflows/release.yml` 会依次：把 tag 号（去掉 `v`）写进 `src-tauri/tauri.conf.json` 的 `version` → `npm ci` → `tauri build --bundles nsis`（产出安装包、`.sig` 与 `latest.json`）→ **直接创建正式 Release**。
+
+三点约定：
+
+- **tag 号必须与语义化版本一致**（`v0.3.0` → `0.3.0`）。版本号只有 tag 一个来源，不手动改 `tauri.conf.json`，免得安装包版本和 tag 对不上。
+- **构建成功即公开**。打 tag 之前本地至少跑一次 `npm run build:exe` 并启动确认。
+- **第一个带更新器的版本必须手动安装一次**。已安装的 `v0.2.1` 没有 updater，无法自己升级；从下一个版本开始，设置页的「检查更新」才会下载、安装并重启。
+
+更新检查的 endpoint 与安装包都在 `github.com` 域名下，这台机器需要代理才能使用自动更新；失败时设置页会提供手动下载链接。
 
 首次安装可能出现 SmartScreen 警告——安装包没有代码签名，这是预期行为。
 

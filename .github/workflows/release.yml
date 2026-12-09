@@ -44,19 +44,38 @@ jobs:
         run: |
           node -e "const fs=require('fs'),p='src-tauri/tauri.conf.json',c=JSON.parse(fs.readFileSync(p,'utf8'));c.version=process.env.TAG.replace(/^v/,'');fs.writeFileSync(p,JSON.stringify(c,null,2)+'\n');console.log('version ->',c.version)"
 
+      # 没有签名私钥时 Tauri 无法生成 updater 产物；提前失败并给出明确原因
+      - name: Verify updater signing key
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            echo "::error::TAURI_SIGNING_PRIVATE_KEY is not configured. Add it in repository Secrets."
+            exit 1
+          fi
+
       # tauri-action 负责：构建前端 → 编译 Rust → 打 NSIS 包 → 建 Release → 上传产物
       - name: Build and publish
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # 更新包签名：私钥只放仓库 Secret，不能提交到仓库
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: ${{ github.ref_name }}
           releaseName: ToolBox ${{ github.ref_name }}
           releaseBody: |
             Windows 安装包（NSIS），双击安装即可。
 
+            带更新器的版本：安装后在设置页点「检查更新」，会自动下载并安装新版本。首次使用需要手动安装带更新器的版本。
+
             本版本为自动构建产物。安装包未做代码签名，首次运行时 Windows SmartScreen 可能提示「已保护你的电脑」，选择「更多信息 → 仍要运行」即可。
           # 直接发布正式版：构建成功即对所有人可见
           releaseDraft: false
           prerelease: false
+          # 生成 updater 的 latest.json，并优先使用 NSIS 安装包
+          includeUpdaterJson: true
+          updaterJsonPreferNsis: true
           args: --bundles nsis
