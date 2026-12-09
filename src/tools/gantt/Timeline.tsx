@@ -1,6 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { addDays, dayDiff, isWeekend, parseDay, toKey, todayKey } from './date';
-import { memberRoleLabel, type GanttTask, type Member } from './store';
+import { memberRoleLabel, updateTask, type GanttTask, type Member } from './store';
 import './gantt.css';
 
 const DAY_WIDTH = 26;
@@ -14,6 +14,16 @@ const MIN_DAYS = 21;
 /** 条太窄时写字只会露出一两个字，不如不写，改由左栏兜底 */
 const LABEL_MIN_WIDTH = 64;
 
+type ResizeEdge = 'start' | 'end';
+
+interface ResizeState {
+  task: GanttTask;
+  edge: ResizeEdge;
+  startX: number;
+  lower: number;
+  upper: number;
+}
+
 export interface TimelineProps {
   tasks: GanttTask[];
   members: Member[];
@@ -22,6 +32,8 @@ export interface TimelineProps {
 
 export function Timeline({ tasks, members, onSelect }: TimelineProps) {
   const membersById = useMemo(() => new Map(members.map((member) => [member.id, member])), [members]);
+  const [drag, setDrag] = useState<{ taskId: string; edge: ResizeEdge; days: number } | null>(null);
+  const resizeRef = useRef<ResizeState | null>(null);
 
   const assigneesOf = (task: GanttTask): Member[] =>
     task.assignees
@@ -87,14 +99,87 @@ export function Timeline({ tasks, members, onSelect }: TimelineProps) {
 
   if (!view) return null;
 
+  const lastDayKey = toKey(view.days[view.days.length - 1]);
+
+  const beginResize = (
+    event: ReactPointerEvent<HTMLElement>,
+    task: GanttTask,
+    edge: ResizeEdge,
+  ) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const lower =
+      edge === 'start' ? dayDiff(task.start, view.first) : dayDiff(task.end, task.start);
+    const upper =
+      edge === 'start' ? dayDiff(task.start, task.end) : dayDiff(task.end, lastDayKey);
+
+    resizeRef.current = { task, edge, startX: event.clientX, lower, upper };
+
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // 合成事件或指针已失效时忽略；后续 move/up 直接派发到 handle 也能工作
+    }
+
+    setDrag({ taskId: task.id, edge, days: 0 });
+  };
+
+  const moveResize = (event: ReactPointerEvent<HTMLElement>) => {
+    const state = resizeRef.current;
+    if (!state) return;
+
+    const raw = Math.round((event.clientX - state.startX) / DAY_WIDTH);
+    const days = Math.min(state.upper, Math.max(state.lower, raw));
+    setDrag({ taskId: state.task.id, edge: state.edge, days });
+  };
+
+  const endResize = (event: ReactPointerEvent<HTMLElement>) => {
+    const state = resizeRef.current;
+    if (!state) return;
+
+    const raw = Math.round((event.clientX - state.startX) / DAY_WIDTH);
+    const days = Math.min(state.upper, Math.max(state.lower, raw));
+
+    resizeRef.current = null;
+    setDrag(null);
+
+    if (days === 0) return;
+
+    updateTask(state.task.id, {
+      start:
+        state.edge === 'start'
+          ? toKey(addDays(parseDay(state.task.start), days))
+          : state.task.start,
+      end:
+        state.edge === 'end'
+          ? toKey(addDays(parseDay(state.task.end), days))
+          : state.task.end,
+    });
+  };
+
+  const cancelResize = () => {
+    resizeRef.current = null;
+    setDrag(null);
+  };
+
   const todayOffset = dayDiff(view.first, view.today);
   const showToday = todayOffset >= 0 && todayOffset < view.days.length;
 
   // 每条任务算一次几何，名字位置只决定一次：写在条上，或者退回左栏。
   // 两处都写会让人在同一行看到两遍同样的名字。
   const rows = tasks.map((task) => {
-    const offset = Math.max(0, dayDiff(view.first, task.start));
-    const span = Math.max(1, dayDiff(task.start, task.end) + 1);
+    const previewStart =
+      drag?.taskId === task.id && drag.edge === 'start'
+        ? toKey(addDays(parseDay(task.start), drag.days))
+        : task.start;
+    const previewEnd =
+      drag?.taskId === task.id && drag.edge === 'end'
+        ? toKey(addDays(parseDay(task.end), drag.days))
+        : task.end;
+
+    const offset = Math.max(0, dayDiff(view.first, previewStart));
+    const span = Math.max(1, dayDiff(previewStart, previewEnd) + 1);
     const barWidth = Math.max(6, span * DAY_WIDTH - 4);
     const names = assigneeNames(task);
 
@@ -154,6 +239,7 @@ export function Timeline({ tasks, members, onSelect }: TimelineProps) {
                 <button
                   type="button"
                   className="gantt__bar"
+                  data-resizing={drag?.taskId === task.id || undefined}
                   style={{
                     left: offset * DAY_WIDTH,
                     width: barWidth,
@@ -179,6 +265,25 @@ export function Timeline({ tasks, members, onSelect }: TimelineProps) {
                       </span>
                     </>
                   ) : null}
+
+                  <span
+                    className="gantt__handle gantt__handle--start"
+                    title="拖动调整开始日期"
+                    onPointerDown={(event) => beginResize(event, task, 'start')}
+                    onPointerMove={moveResize}
+                    onPointerUp={endResize}
+                    onPointerCancel={cancelResize}
+                    onClick={(event) => event.stopPropagation()}
+                  />
+                  <span
+                    className="gantt__handle gantt__handle--end"
+                    title="拖动调整结束日期"
+                    onPointerDown={(event) => beginResize(event, task, 'end')}
+                    onPointerMove={moveResize}
+                    onPointerUp={endResize}
+                    onPointerCancel={cancelResize}
+                    onClick={(event) => event.stopPropagation()}
+                  />
                 </button>
               </div>
             ))}
