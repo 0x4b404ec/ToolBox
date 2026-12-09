@@ -3,7 +3,7 @@ import { startFloatingResize } from '../../services/floatingWindow';
 import { closeCurrentWindow } from '../../services/windowControl';
 import { FloatingCard } from '../../shell/FloatingCard';
 import { useFloatingResizePersist } from '../../shell/useFloatingResizePersist';
-import { GanttFloatingBody, useGanttEditor } from './GanttEditor';
+import { GanttFloatingBody, ganttHeaderActions, useGanttEditor } from './GanttEditor';
 import {
   cycleOpacity,
   getSnapshot,
@@ -53,6 +53,7 @@ export function GanttPinWindow() {
       geometry={state.bounds}
       minSize={MIN}
       maxSize={MAX}
+      headerActions={ganttHeaderActions(editor)}
       onTogglePin={() => setAlwaysOnTop(!state.alwaysOnTop)}
       onCycleOpacity={cycleOpacity}
       onToggleCollapse={toggleCollapsed}

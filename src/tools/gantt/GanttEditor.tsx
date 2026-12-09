@@ -1,6 +1,7 @@
 import { Archive, Plus, Trash2, Users } from 'lucide-react';
 import { useState, useSyncExternalStore } from 'react';
 import { Button, Checkbox, EmptyState, IconButton, Input, Modal, Select } from '../../design/primitives';
+import type { FloatingHeaderAction } from '../../shell/FloatingCard';
 import { formatDay, todayKey } from './date';
 import { Timeline } from './Timeline';
 import {
@@ -522,44 +523,51 @@ export function GanttEditorModals({ editor }: { editor: GanttEditor }) {
   );
 }
 
-/** 浮窗里的甘特图主体：工具条 + 时间轴 + 表单弹窗 */
+/** 浮窗标题栏的三个操作，和编辑器共用同一组回调 */
+export function ganttHeaderActions(editor: GanttEditor): FloatingHeaderAction[] {
+  const count = editor.archivedTasks.length;
+
+  return [
+    {
+      icon: <Users size={13} aria-hidden />,
+      label: '人员',
+      onClick: editor.openMembers,
+    },
+    {
+      icon: <Archive size={13} aria-hidden />,
+      label: count > 0 ? `归档（${count}）` : '归档',
+      badge: count,
+      onClick: editor.openArchive,
+    },
+    {
+      icon: <Plus size={13} aria-hidden />,
+      label: '新建任务',
+      onClick: editor.openNewTask,
+    },
+  ];
+}
+
+/** 浮窗里的甘特图主体：时间轴 + 表单弹窗 */
 export function GanttFloatingBody({ editor }: { editor: GanttEditor }) {
   const { state, activeTasks } = editor;
 
   return (
     <>
-      <div className="gantt-float">
-        <div className="gantt-toolbar">
-          <Button variant="secondary" size="sm" onClick={editor.openMembers}>
-            <Users size={14} aria-hidden />
-            人员
-          </Button>
-          <Button variant="secondary" size="sm" onClick={editor.openArchive}>
-            <Archive size={14} aria-hidden />
-            归档{editor.archivedTasks.length > 0 ? `（${editor.archivedTasks.length}）` : ''}
-          </Button>
-          <Button variant="primary" size="sm" onClick={editor.openNewTask}>
-            <Plus size={14} aria-hidden />
-            新建任务
-          </Button>
-        </div>
-
-        <div className="gantt-card">
-          {activeTasks.length > 0 ? (
-            <Timeline tasks={activeTasks} members={state.members} onSelect={editor.openTask} />
-          ) : (
-            <EmptyState
-              icon={<Plus size={20} />}
-              title="还没有任务"
-              description="新建一条任务，时间轴会按日期范围自动展开。"
-              action={
-                <Button variant="secondary" size="sm" onClick={editor.openNewTask}>
-                  新建任务
-                </Button>
-              }
-            />
-          )}
-        </div>
+      <div className="gantt-card">
+        {activeTasks.length > 0 ? (
+          <Timeline tasks={activeTasks} members={state.members} onSelect={editor.openTask} />
+        ) : (
+          <EmptyState
+            icon={<Plus size={20} />}
+            title="还没有任务"
+            description="新建一条任务，时间轴会按日期范围自动展开。"
+            action={
+              <Button variant="secondary" size="sm" onClick={editor.openNewTask}>
+                新建任务
+              </Button>
+            }
+          />
+        )}
       </div>
 
       <GanttEditorModals editor={editor} />

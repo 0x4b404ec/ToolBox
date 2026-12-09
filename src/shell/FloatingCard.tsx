@@ -25,6 +25,14 @@ export interface HeaderColorOption {
   label: string;
 }
 
+export interface FloatingHeaderAction {
+  icon: ReactNode;
+  label: string;
+  /** 显示在图标右上角的小数字，例如归档数量 */
+  badge?: number;
+  onClick: () => void;
+}
+
 export interface FloatingCardProps {
   desktop: boolean;
   /** window：铺满宿主窗口（便签窗口 / 甘特图窗口）；fixed：按几何定位（浏览器模拟） */
@@ -44,6 +52,8 @@ export interface FloatingCardProps {
   zIndex?: number;
   /** 指针按下时触发：浏览器用于置顶，桌面用于兜底聚焦 */
   onActivate?: () => void;
+  /** 标题栏里的自定义操作，例如甘特图的人员 / 归档 / 新建任务 */
+  headerActions?: readonly FloatingHeaderAction[];
   onTogglePin: () => void;
   onCycleOpacity: () => void;
   onToggleCollapse: () => void;
@@ -83,6 +93,7 @@ export function FloatingCard({
   geometry,
   zIndex,
   onActivate,
+  headerActions,
   onTogglePin,
   onCycleOpacity,
   onToggleCollapse,
@@ -365,6 +376,21 @@ export function FloatingCard({
               >
                 {title}
               </span>
+
+              {headerActions?.map((action) => (
+                <button
+                  key={action.label}
+                  type="button"
+                  className="fc__btn fc__btn--action"
+                  aria-label={action.label}
+                  title={action.label}
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onClick={action.onClick}
+                >
+                  {action.icon}
+                  {action.badge ? <span className="fc__badge">{action.badge}</span> : null}
+                </button>
+              ))}
 
               {colorPickerAvailable && !collapsed ? (
                 <button

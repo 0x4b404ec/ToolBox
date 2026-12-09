@@ -1,6 +1,6 @@
 import { isDesktop } from '../../services/desktop';
 import { FloatingCard } from '../../shell/FloatingCard';
-import { GanttFloatingBody, useGanttEditor } from './GanttEditor';
+import { GanttFloatingBody, ganttHeaderActions, useGanttEditor } from './GanttEditor';
 import {
   cycleOpacity,
   setAlwaysOnTop,
@@ -34,6 +34,7 @@ export function GanttFloatLayer() {
       minSize={MIN}
       maxSize={MAX}
       geometry={state.bounds ?? { x: 160, y: 140, ...SIZE }}
+      headerActions={ganttHeaderActions(editor)}
       onTogglePin={() => setAlwaysOnTop(!state.alwaysOnTop)}
       onCycleOpacity={cycleOpacity}
       onToggleCollapse={toggleCollapsed}

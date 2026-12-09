@@ -170,24 +170,7 @@
   padding: var(--s-4);
 }
 
-/* ─────────────────────── 浮窗：工具条与归档 ─────────────────────── */
-
-.gantt-float {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-}
-
-.gantt-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-2);
-  flex: none;
-  padding: var(--s-2) var(--s-3);
-  border-bottom: 1px solid var(--border);
-}
+/* ─────────────────────── 浮窗：归档 ─────────────────────── */
 
 .gantt-archive {
   display: flex;
