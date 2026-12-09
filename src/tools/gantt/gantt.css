@@ -87,6 +87,7 @@
 }
 
 .gantt__day {
+  position: relative;
   display: grid;
   place-items: center;
   flex: none;
@@ -98,6 +99,31 @@
 
 .gantt__day[data-weekend] {
   background: var(--surface-hover);
+}
+
+/* 法定节假日：红色日期 + 淡红底；周末与节假日同时命中时以节假日为准 */
+.gantt__day[data-holiday] {
+  color: var(--danger-text);
+  background: color-mix(in oklab, var(--danger) 9%, transparent);
+  font-weight: 700;
+}
+
+/* 调休上班：周末但需要上班，取消周末底色并标一个「班」 */
+.gantt__day[data-workday] {
+  color: var(--text-1);
+  background: transparent;
+  font-weight: 600;
+}
+
+.gantt__day[data-workday]::after {
+  content: '班';
+  position: absolute;
+  right: 2px;
+  bottom: 1px;
+  color: var(--text-3);
+  font-size: 7px;
+  font-weight: 600;
+  line-height: 1;
 }
 
 /* 竖向网格线靠背景重复渐变画，比逐列渲染 div 便宜 */

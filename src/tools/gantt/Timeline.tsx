@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { addDays, dayDiff, isWeekend, parseDay, toKey, todayKey } from './date';
+import { dayTag } from './holidays';
 import { memberRoleLabel, updateTask, type GanttTask, type Member } from './store';
 import './gantt.css';
 
@@ -13,6 +14,7 @@ const PAD_DAYS = 3;
 const MIN_DAYS = 21;
 /** 条太窄时写字只会露出一两个字，不如不写，改由左栏兜底 */
 const LABEL_MIN_WIDTH = 64;
+const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
 type ResizeEdge = 'start' | 'end';
 
@@ -221,16 +223,26 @@ export function Timeline({ tasks, members, onSelect }: TimelineProps) {
           </div>
 
           <div className="gantt__axis" style={{ height: AXIS_HEIGHT }}>
-            {view.days.map((day) => (
-              <div
-                key={day.getTime()}
-                className="gantt__day"
-                data-weekend={isWeekend(day) || undefined}
-                title={`${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`}
-              >
-                {day.getDate()}
-              </div>
-            ))}
+            {view.days.map((day) => {
+              const key = toKey(day);
+              const tag = dayTag(key);
+              const weekend = isWeekend(day);
+              const workday = tag?.kind === 'workday';
+              const status = tag?.label ?? (weekend ? '周末' : '工作日');
+
+              return (
+                <div
+                  key={day.getTime()}
+                  className="gantt__day"
+                  data-weekend={weekend && !workday ? true : undefined}
+                  data-holiday={tag?.kind === 'holiday' ? true : undefined}
+                  data-workday={workday ? true : undefined}
+                  title={`${day.getFullYear()}年${day.getMonth() + 1}月${day.getDate()}日 ${WEEKDAYS[day.getDay()]} · ${status}`}
+                >
+                  {day.getDate()}
+                </div>
+              );
+            })}
           </div>
 
           <div className="gantt__rows">
