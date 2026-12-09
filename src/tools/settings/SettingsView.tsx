@@ -1,6 +1,15 @@
-import { Command, Info, Palette } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowUpRight, Command, Info, Palette } from 'lucide-react';
+import { useEffect, useState, type MouseEvent } from 'react';
+import appIcon from '../../assets/app-icon.png';
 import { Button, Card, Toggle } from '../../design/primitives';
+import { isAutostartEnabled, setAutostart as applyAutostart } from '../../services/autostart';
+import {
+  AUTHOR_PROFILE,
+  PROJECT_ISSUES,
+  PROJECT_README,
+  PROJECT_REPO,
+  openExternal,
+} from '../../services/externalLinks';
 import { readJson, writeJson } from '../../services/storage';
 import { ACCENT_OPTIONS, loadAccent, saveAccent, type AccentTheme } from '../../services/theme';
 import { checkForUpdates, formatBuildDate, type UpdateCheck } from '../../services/updates';
@@ -24,9 +33,8 @@ const DEFAULT_PREFS: Prefs = { autostart: false, clipboardHistory: true };
 /**
  * 设置页。
  *
- * 暂未实现的能力（开机自启、剪贴板监听）仍然允许提前勾选，
- * 但每行都写明「何时生效」——让用户设定意图，好过给一个看起来能点、
- * 实际什么都没发生的假开关。
+ * 开机自启的状态以系统为准：进入页面和切换后都重新读取，
+ * 否则用户在任务管理器里禁用后，本地 prefs 还会显示「已开启」。
  */
 export function SettingsView({ hotkey, desktop, onOpenTool }: SettingsViewProps) {
   const [prefs, setPrefs] = useState<Prefs>(() => ({
@@ -34,14 +42,36 @@ export function SettingsView({ hotkey, desktop, onOpenTool }: SettingsViewProps)
     ...readJson<Partial<Prefs>>(PREFS_KEY, {}),
   }));
   const [accent, setAccent] = useState<AccentTheme>(() => loadAccent());
+  const [autostartBusy, setAutostartBusy] = useState(false);
+  const [autostartError, setAutostartError] = useState<string | null>(null);
+
+  const [checking, setChecking] = useState(false);
+  const [updateInfo, setUpdateInfo] = useState<UpdateCheck | null>(null);
+
+  useEffect(() => {
+    if (!desktop) return;
+
+    let cancelled = false;
+
+    void isAutostartEnabled().then((enabled) => {
+      if (cancelled || enabled === null) return;
+
+      setPrefs((previous) => {
+        const next = { ...previous, autostart: enabled };
+        writeJson(PREFS_KEY, next);
+        return next;
+      });
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [desktop]);
 
   const pickAccent = (theme: AccentTheme) => {
     setAccent(theme);
     saveAccent(theme);
   };
-
-  const [checking, setChecking] = useState(false);
-  const [updateInfo, setUpdateInfo] = useState<UpdateCheck | null>(null);
 
   const handleCheck = async () => {
     setChecking(true);
@@ -57,6 +87,40 @@ export function SettingsView({ hotkey, desktop, onOpenTool }: SettingsViewProps)
       return next;
     });
   };
+
+  const toggleAutostart = async (enabled: boolean) => {
+    if (!desktop || autostartBusy) return;
+
+    setAutostartBusy(true);
+    setAutostartError(null);
+
+    const accepted = await applyAutostart(enabled);
+    const actual = await isAutostartEnabled();
+
+    if (actual !== null) {
+      update({ autostart: actual });
+      if (actual !== enabled) {
+        setAutostartError('系统没有接受这个设置，请检查权限或安全软件。');
+      }
+    } else if (!accepted) {
+      setAutostartError('当前环境不支持开机自启。');
+    }
+
+    setAutostartBusy(false);
+  };
+
+  const openLink = (event: MouseEvent<HTMLAnchorElement>, url: string) => {
+    event.preventDefault();
+    void openExternal(url);
+  };
+
+  const autostartHint = !desktop
+    ? '浏览器预览不支持开机自启'
+    : autostartBusy
+      ? '正在更新启动项…'
+      : prefs.autostart
+        ? '已注册到任务管理器启动项'
+        : '登录 Windows 后自动启动，可在任务管理器启动项中查看';
 
   return (
     <ToolLayout title="设置" description="改动即时保存到本地，没有确认按钮。">
@@ -77,10 +141,16 @@ export function SettingsView({ hotkey, desktop, onOpenTool }: SettingsViewProps)
         <div className="settings__row">
           <div>
             <strong>开机自启</strong>
-            <span>M1.1 接入 autostart 插件后按此设置生效</span>
+            <span>{autostartHint}</span>
           </div>
-          <Toggle checked={prefs.autostart} onChange={(value) => update({ autostart: value })} />
+          <Toggle
+            checked={prefs.autostart}
+            onChange={(value) => void toggleAutostart(value)}
+            disabled={!desktop || autostartBusy}
+          />
         </div>
+
+        {autostartError ? <p className="settings__error">{autostartError}</p> : null}
       </Card>
 
       <Card className="settings__card">
@@ -138,18 +208,20 @@ export function SettingsView({ hotkey, desktop, onOpenTool }: SettingsViewProps)
         </div>
       </Card>
 
-      <Card className="settings__card">
-        <h2 className="settings__title">
-          <Info size={15} aria-hidden />
-          版本与更新
-        </h2>
+      <Card className="settings__card settings__about">
+        <div className="settings__about-head">
+          <img className="settings__about-icon" src={appIcon} alt="ToolBox 图标" width={48} height={48} />
+          <div className="settings__about-meta">
+            <strong>ToolBox</strong>
+            <span>版本 v{__APP_VERSION__}</span>
+            <span>© {new Date().getFullYear()} 0x4b404ec</span>
+          </div>
+        </div>
 
         <div className="settings__row">
           <div>
-            <strong>ToolBox {__APP_VERSION__}</strong>
-            <span>
-              提交 {__GIT_COMMIT__} · 构建于 {formatBuildDate(__GIT_DATE__)}
-            </span>
+            <strong>检查更新</strong>
+            <span>检查是否有新版本可用</span>
           </div>
           <Button variant="secondary" size="sm" onClick={handleCheck} disabled={checking}>
             {checking ? '检查中…' : '检查更新'}
@@ -187,12 +259,83 @@ export function SettingsView({ hotkey, desktop, onOpenTool }: SettingsViewProps)
 
         <div className="settings__row">
           <div>
-            <strong>运行时</strong>
-            <span>{desktop ? 'Tauri 桌面壳' : '浏览器预览'}</span>
+            <strong>帮助文档</strong>
+            <span>使用说明与常见问题</span>
           </div>
-          <Button variant="secondary" size="sm" onClick={() => onOpenTool('design-system')}>
-            设计系统
-          </Button>
+          <a
+            className="settings__link"
+            href={PROJECT_README}
+            onClick={(event) => openLink(event, PROJECT_README)}
+          >
+            打开帮助页面
+            <ArrowUpRight size={13} aria-hidden />
+          </a>
+        </div>
+
+        <div className="settings__row">
+          <div>
+            <strong>源代码</strong>
+            <span>在 GitHub 上查看项目</span>
+          </div>
+          <a
+            className="settings__link"
+            href={PROJECT_REPO}
+            onClick={(event) => openLink(event, PROJECT_REPO)}
+          >
+            GitHub
+            <ArrowUpRight size={13} aria-hidden />
+          </a>
+        </div>
+
+        <div className="settings__row">
+          <div>
+            <strong>问题反馈 / 功能建议</strong>
+            <span>提交 Issue 说明问题或想法</span>
+          </div>
+          <a
+            className="settings__link"
+            href={PROJECT_ISSUES}
+            onClick={(event) => openLink(event, PROJECT_ISSUES)}
+          >
+            提交 Issue
+            <ArrowUpRight size={13} aria-hidden />
+          </a>
+        </div>
+
+        <div className="settings__row">
+          <div>
+            <strong>作者</strong>
+            <span>0x4b404ec</span>
+          </div>
+          <a
+            className="settings__link"
+            href={AUTHOR_PROFILE}
+            onClick={(event) => openLink(event, AUTHOR_PROFILE)}
+          >
+            0x4b404ec
+            <ArrowUpRight size={13} aria-hidden />
+          </a>
+        </div>
+
+        <div className="settings__row">
+          <div>
+            <strong>设计系统</strong>
+            <span>查看设计令牌与组件示例</span>
+          </div>
+          <button
+            type="button"
+            className="settings__link"
+            onClick={() => onOpenTool('design-system')}
+          >
+            打开
+            <ArrowUpRight size={13} aria-hidden />
+          </button>
+        </div>
+
+        <div className="settings__about-foot">
+          <span>提交 {__GIT_COMMIT__}</span>
+          <span>构建于 {formatBuildDate(__GIT_DATE__)}</span>
+          <span>{desktop ? 'Tauri 桌面壳' : '浏览器预览'}</span>
         </div>
       </Card>
     </ToolLayout>

@@ -41,6 +41,10 @@ pub fn run() {
                 })
                 .build(),
         )
+        // 开机自启写 HKCU 的 Run 项，任务管理器能直接看到；名字固定 ToolBox
+        .plugin(tauri_plugin_autostart::Builder::new().app_name("ToolBox").build())
+        // 设置页的 GitHub 链接交给系统默认浏览器打开，不在应用内新开 webview
+        .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             if cfg!(debug_assertions) {
                 app.handle().plugin(

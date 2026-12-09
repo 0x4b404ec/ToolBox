@@ -318,14 +318,17 @@ html[data-shell='desktop'] .app__backdrop {
 .settings__card {
   display: flex;
   flex-direction: column;
-  gap: var(--s-4);
-  padding: var(--s-5);
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
 }
 
 .settings__title {
   display: flex;
   align-items: center;
   gap: var(--s-2);
+  padding: 14px var(--s-4);
+  border-bottom: 1px solid var(--border);
   font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-2);
@@ -336,6 +339,11 @@ html[data-shell='desktop'] .app__backdrop {
   align-items: center;
   justify-content: space-between;
   gap: var(--s-4);
+  padding: 14px var(--s-4);
+}
+
+.settings__row + .settings__row {
+  border-top: 1px solid var(--border);
 }
 
 .settings__row strong {
@@ -389,13 +397,14 @@ html[data-shell='desktop'] .app__backdrop {
   box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--brand);
 }
 
-/* 更新检查结果 */
+/* 更新检查结果：作为检查更新行下面的整宽区块 */
 .settings__update {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: var(--s-3);
-  border-radius: var(--r-sm);
+  margin: 0;
+  padding: 14px var(--s-4);
+  border-top: 1px solid var(--border);
   background: var(--surface-2);
   font-size: var(--fs-sm);
 }
@@ -410,10 +419,86 @@ html[data-shell='desktop'] .app__backdrop {
   color: var(--text-3);
 }
 
+.settings__update + .settings__row {
+  border-top: 1px solid var(--border);
+}
+
 .settings__error {
   margin: 0;
+  padding: 0 var(--s-4) 14px;
   font-size: var(--fs-xs);
   color: var(--danger-text);
+}
+
+.settings__error + .settings__row {
+  border-top: 1px solid var(--border);
+}
+
+/* ── 关于：图标 + 版本 + 版权 + 外链行 ── */
+
+.settings__about-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px var(--s-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.settings__about-icon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.settings__about-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.settings__about-meta strong {
+  color: var(--text-1);
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+
+.settings__about-meta span {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+.settings__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--dur) var(--ease);
+}
+
+.settings__link:hover {
+  text-decoration: underline;
+}
+
+.settings__about-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--s-3);
+  padding: 10px var(--s-4);
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-3);
+  font-size: var(--fs-tiny);
 }
 
 /* ─────────────────────────── 窄窗口降级 ─────────────────────────── */

@@ -160,6 +160,8 @@ export interface ToolModule {
 
 **热键为什么是候选链而不是一个键**：`RegisterHotKey` 被占用时返回 1409，死守一个键等于功能永远不可用。本机上 `Alt+R` 和 `Ctrl+Alt+R` 都被别的程序占着，实际生效的是 `Alt+\``。顺序是 `Alt+R` → `Alt+\`` → `Ctrl+Alt+R` → `Alt+Shift+R`。
 
+**开机自启**：接的是官方 `tauri-plugin-autostart`，注册名为 `ToolBox`，在 Windows 写 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`，任务管理器的「启动应用」读的是同一来源。设置页进入时读取系统实际状态，切换后再次回读确认，本地 `prefs.autostart` 只作缓存，不作为事实来源。
+
 实际生效的键通过 `active_hotkey` 命令暴露给前端，侧栏和设置页显示的是**真实那个键**，不能写死常量。
 
 **插件顺序有坑**：`tauri_plugin_global_shortcut` 必须挂在 `Builder` 链上，不能在 `setup` 里用 `app.handle().plugin()` 现挂然后立刻 `register`——那时插件还没初始化完，注册会静默失败。
@@ -194,6 +196,12 @@ export interface ToolModule {
 前两步随时可做；第三步需要一次性生成密钥并配进仓库 secret，第四步才有意义。现在 Release 还是 draft、没有 `latest.json`，所以界面只能提示「有新提交」，还走不到下载。
 
 真要「只换前端资源」的热替换，得自建 asset 协议从用户目录加载 dist，属于非受支持用法，且绕过了签名校验，风险大于收益。
+
+## 设置页与关于
+
+设置页是「标题栏 + 分隔行」的卡片结构，不再用松散的块间距。关于卡片顶部显示应用图标、`ToolBox`、版本号与 `© 2026 0x4b404ec`，下面依次是检查更新、帮助文档、源代码、问题反馈、作者与设计系统。
+
+外链统一走 `src/services/externalLinks.ts` 的白名单：只允许作者主页、仓库、README 和 Issues 地址，经 `tauri-plugin-opener` 交给系统默认浏览器打开，不在应用内新开 webview。
 
 ## 目录结构
 
@@ -240,7 +248,7 @@ src-tauri/          托盘、单实例、窗口配置、少量 Rust 命令
 | **M2** | 骨架工具：JSON 格式化、番茄钟 | **已完成**（浏览器内验证） |
 | M2+ | 快捷便签、甘特图（均支持独立桌面浮窗） | **已完成**（浏览器内验证；真实多窗口待 M1b） |
 | M2 剩余 | 剪贴板历史 | 未开始，需要后台监听能力（M1b 的 clipboard 插件） |
-| M3 | 单实例、自动更新、开机自启 + 纯前端工具批量接入 | 未开始 |
+| M3 | 单实例、自动更新 + 纯前端工具批量接入 | 未开始 |
 | M4 | 系统级工具、NSIS 打包、高 DPI 实测 | 未开始 |
 
 ### M1a 实际行为
@@ -304,6 +312,6 @@ M2 的两个工具也已验证：JSON 格式化能即时解析、按词法着色
 
 **`src-tauri` 已建**，内含 `tauri.conf.json`（无边框 + 透明 + `shadow: false`，初始 640×420）、`Cargo.toml`（crate 名 `toolbox`，release 开 LTO）与 `capabilities/default.json`（窗口 size/置顶/隐藏/最小化/关闭/缩放 + 创建 webview 窗口的权限）。
 
-**还没做的**：托盘、全局热键、单实例、真实浮窗验证、开机自启、系统通知。这些是 M1b 的剩余部分，需要 `lib.rs` 里加插件与托盘构建逻辑。
+**还没做的**：单实例、真实浮窗验证、系统通知。这些是 M1b 的剩余部分，需要 `lib.rs` 里加插件与托盘构建逻辑。
 
 Node 想升到 20.19+ 的话，之后可以把 Vite 与 plugin-react 都升到最新；不升也能跑。
