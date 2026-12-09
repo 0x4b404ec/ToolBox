@@ -79,9 +79,11 @@ export function AppShell() {
   const desktop = isDesktop();
   const activeTool = activeToolId ? findTool(activeToolId) : undefined;
 
+  // 只在启动时应用一次几何。tool/settings 尺寸相同，切换模式时不能再调
+  // setSize/center，否则用户拖过的主窗口会跳回屏幕中央。
   useEffect(() => {
-    void applyWindowMode(mode);
-  }, [mode]);
+    void applyWindowMode('tool');
+  }, []);
 
   // Rust 侧按候选链注册，实际生效的键可能不是 Alt+R（被占用时会顺延）
   useEffect(() => {

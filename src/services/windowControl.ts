@@ -31,6 +31,8 @@ async function currentWindow() {
 /**
  * 把窗口调整到目标状态的几何参数。
  *
+ * 只在启动时调用一次。不要在工具/设置切换时重复调用：
+ * 用户已经把窗口拖到别处，再改尺寸或居中会把位置重置。
  * 顺序有讲究：先解锁可缩放再改尺寸。部分 Windows 版本在不可缩放状态下
  * 会拒绝 setSize，窗口会卡在旧大小。最后按目标状态重新锁死。
  */
@@ -44,7 +46,6 @@ export async function applyWindowMode(mode: WindowMode): Promise<void> {
   await win.setAlwaysOnTop(geometry.alwaysOnTop);
   await win.setSkipTaskbar(geometry.skipTaskbar);
   await win.setSize(new LogicalSize(geometry.width, geometry.height));
-  await win.center();
   await win.setResizable(geometry.resizable);
 }
 
