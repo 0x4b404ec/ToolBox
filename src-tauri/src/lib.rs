@@ -27,6 +27,8 @@ fn show_main(app: &tauri::AppHandle) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let launched_by_autostart = std::env::args().any(|arg| arg == "--autostart");
+
     tauri::Builder::default()
         // 插件必须在 setup 之前挂到 Builder 上：
         // 在 setup 里用 app.handle().plugin() 现挂、紧接着 register，
@@ -41,15 +43,29 @@ pub fn run() {
                 })
                 .build(),
         )
-        // 开机自启写 HKCU 的 Run 项，任务管理器能直接看到；名字固定 ToolBox
-        .plugin(tauri_plugin_autostart::Builder::new().app_name("ToolBox").build())
+        // 开机自启写 HKCU 的 Run 项，任务管理器能直接看到；名字固定 ToolBox。
+        // --autostart 让程序知道这次是登录启动，主窗口应静默隐藏。
+        .plugin(
+            tauri_plugin_autostart::Builder::new()
+                .app_name("ToolBox")
+                .arg("--autostart")
+                .build(),
+        )
         // 设置页的 GitHub 链接交给系统默认浏览器打开，不在应用内新开 webview
         .plugin(tauri_plugin_opener::init())
         // 自动更新：签名与 endpoint 在 tauri.conf.json 的 plugins.updater 里
         .plugin(tauri_plugin_updater::Builder::new().build())
         // 安装完成后重启应用
         .plugin(tauri_plugin_process::init())
-        .setup(|app| {
+        .setup(move |app| {
+            // 登录启动静默：主窗口立刻隐藏，便签/甘特图浮窗由前端 bootstrap 恢复。
+            // 托盘与全局热键仍可把主窗口叫回来。
+            if launched_by_autostart {
+                if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
+                    let _ = window.hide();
+                }
+            }
+
             if cfg!(debug_assertions) {
                 app.handle().plugin(
                     tauri_plugin_log::Builder::default()

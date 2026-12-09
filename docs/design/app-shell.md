@@ -162,7 +162,9 @@ export interface ToolModule {
 
 **热键为什么是候选链而不是一个键**：`RegisterHotKey` 被占用时返回 1409，死守一个键等于功能永远不可用。本机上 `Alt+R` 和 `Ctrl+Alt+R` 都被别的程序占着，实际生效的是 `Alt+\``。顺序是 `Alt+R` → `Alt+\`` → `Ctrl+Alt+R` → `Alt+Shift+R`。
 
-**开机自启**：接的是官方 `tauri-plugin-autostart`，注册名为 `ToolBox`，在 Windows 写 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`，任务管理器的「启动应用」读的是同一来源。设置页进入时读取系统实际状态，切换后再次回读确认，本地 `prefs.autostart` 只作缓存，不作为事实来源。
+**开机自启**：接的是官方 `tauri-plugin-autostart`，注册名为 `ToolBox`，在 Windows 写 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`，任务管理器的「启动应用」读的是同一来源。启动项带 `--autostart` 参数：登录启动时 Rust 在 setup 里立即隐藏主窗口，便签/甘特图浮窗仍由前端 bootstrap 恢复，托盘和全局热键可以再唤回主窗口。设置页进入时读取系统实际状态，切换后再次回读确认，本地 `prefs.autostart` 只作缓存，不作为事实来源。
+
+**升级注意**：旧版本注册的 Run 项没有 `--autostart` 参数。升级后需要在设置里把开机自启关闭再开启一次，让系统写入带参数的新启动项，否则登录时仍会弹出主窗口。
 
 实际生效的键通过 `active_hotkey` 命令暴露给前端，侧栏和设置页显示的是**真实那个键**，不能写死常量。
 
