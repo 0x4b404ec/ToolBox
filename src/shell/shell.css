@@ -43,13 +43,14 @@
 }
 
 /* 桌面端：窗口本身就是边界，不需要留白和投影；
-   但保留圆角——窗口是透明的，切掉的地方会露出桌面，从而得到真正的圆角窗口。 */
+   但保留圆角——窗口是透明的，切掉的地方会露出桌面，从而得到真正的圆角窗口。
+   同时保留 1px 浅描边：白色界面对着浅色桌面时，没有边会糊成一片。 */
 html[data-shell='desktop'] .frame {
   padding: 0;
 }
 
 html[data-shell='desktop'] .frame__surface {
-  border: none;
+  border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: none;
 }

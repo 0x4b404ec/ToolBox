@@ -29,7 +29,7 @@ Esc（tool 页）──► 隐藏到托盘
 
 **热键不能是 `Alt+Space`。** 它被 Windows 系统窗口菜单占用，注册必然失败。默认从 `Alt+R` 开始按候选链顺延，见下文「托盘与全局热键」。
 
-**桌面窗口的圆角要自己画。** 系统窗口没有阴影，配置 `decorations: false` + `transparent: true`，由 `.frame__surface` 画 12px 圆角；圆角外是透明的，露出来的就是桌面。桌面端不留 20px 的阴影 padding——窗口边界就是内容边界。浏览器预览里仍保留那圈 padding 用来展示 `shadow-window`。
+**桌面窗口的圆角要自己画。** 系统窗口没有阴影，配置 `decorations: false` + `transparent: true`，由 `.frame__surface` 画 12px 圆角；圆角外是透明的，露出来的就是桌面。桌面端不留 20px 的阴影 padding——窗口边界就是内容边界。同时保留 1px `--border` 描边：白色界面对着浅色桌面时，没有边会糊成一片。浏览器预览里仍保留那圈 padding 用来展示 `shadow-window`。
 
 **无边框窗口的拖动有两条硬要求**，少一条就是完全拖不动：
 
