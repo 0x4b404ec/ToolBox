@@ -70,7 +70,7 @@ const CHANNEL = 'gantt:changed';
 const BOARD_ID = 'board';
 const SAVE_DELAY = 400;
 
-const WINDOW: Omit<FloatingSpec, 'id' | 'alwaysOnTop' | 'bounds'> = {
+const WINDOW: Omit<FloatingSpec, 'id' | 'alwaysOnTop' | 'bounds' | 'collapsed'> = {
   kind: 'gantt',
   defaultSize: { width: 620, height: 420 },
   minSize: { width: 380, height: 260 },
@@ -357,7 +357,13 @@ export function setFloating(floating: boolean): void {
   commit({ ...state, floating });
 
   if (floating) {
-    void showFloatingWindow({ ...WINDOW, id: BOARD_ID, alwaysOnTop: state.alwaysOnTop, bounds: state.bounds });
+    void showFloatingWindow({
+      ...WINDOW,
+      id: BOARD_ID,
+      alwaysOnTop: state.alwaysOnTop,
+      collapsed: state.collapsed,
+      bounds: state.bounds,
+    });
   } else {
     void hideFloatingWindow('gantt', BOARD_ID);
   }
@@ -386,5 +392,13 @@ export function setBounds(bounds: FloatingGeometry): void {
 /** 启动时恢复浮窗；浏览器里由 GanttFloatLayer 按标记直接渲染 */
 export function restoreFloatingWindows(): void {
   if (!state.floating) return;
-  void restoreWindows([{ ...WINDOW, id: BOARD_ID, alwaysOnTop: state.alwaysOnTop, bounds: state.bounds }]);
+  void restoreWindows([
+    {
+      ...WINDOW,
+      id: BOARD_ID,
+      alwaysOnTop: state.alwaysOnTop,
+      collapsed: state.collapsed,
+      bounds: state.bounds,
+    },
+  ]);
 }

@@ -15,6 +15,7 @@ export interface FloatingSpec {
   kind: FloatingKind;
   id: string;
   alwaysOnTop: boolean;
+  collapsed: boolean;
   bounds: FloatingGeometry | null;
   defaultSize: { width: number; height: number };
   minSize: { width: number; height: number };
@@ -42,12 +43,18 @@ export async function showFloatingWindow(spec: FloatingSpec): Promise<void> {
   const { WebviewWindow } = await import('@tauri-apps/api/webviewWindow');
 
   // 无边框 + 透明：窗口没有系统阴影，圆角由卡片自身裁出；
-  // 不留透明外边距，否则重叠时前方窗口的透明区域会挡住下层的点击
-  new WebviewWindow(labelOf(spec.kind, spec.id), {
+  // 不留透明外边距，否则重叠时前方窗口的透明区域会挡住下层的点击。
+  // 折叠态必须按标题栏高度创建，否则窗口下面多出的透明区域会吃掉桌面点击。
+  const width = spec.bounds?.width ?? spec.defaultSize.width;
+  const height = spec.collapsed
+    ? FLOATING_WINDOW_COLLAPSED_HEIGHT
+    : (spec.bounds?.height ?? spec.defaultSize.height);
+
+  const floatingWindow = new WebviewWindow(labelOf(spec.kind, spec.id), {
     url: `index.html?float=${spec.kind}:${encodeURIComponent(spec.id)}`,
     title: spec.kind === 'note' ? '便签' : '甘特图',
-    width: spec.bounds?.width ?? spec.defaultSize.width,
-    height: spec.bounds?.height ?? spec.defaultSize.height,
+    width,
+    height,
     x: spec.bounds?.x,
     y: spec.bounds?.y,
     minWidth: spec.minSize.width,
@@ -61,6 +68,19 @@ export async function showFloatingWindow(spec: FloatingSpec): Promise<void> {
     resizable: true,
     shadow: false,
   });
+
+  // Windows 创建带缩放边框的窗口时会把 34 抬到最小轨道高度（实测 39）；
+  // 创建完成后再 setSize 一次才能落到精确的折叠高度。
+  if (spec.collapsed) {
+    void floatingWindow.once('tauri://created', async () => {
+      try {
+        const { LogicalSize } = await import('@tauri-apps/api/window');
+        await floatingWindow.setSize(new LogicalSize(Math.round(width), height));
+      } catch {
+        // 窗口已被关闭时忽略
+      }
+    });
+  }
 }
 
 export async function hideFloatingWindow(kind: FloatingKind, id: string): Promise<void> {

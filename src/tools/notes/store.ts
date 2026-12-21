@@ -21,7 +21,7 @@ import { normalizeNoteColor } from './colors';
 export type NoteBounds = FloatingGeometry;
 
 /** 便签浮窗的几何规格，与甘特图共用同一套 floatingWindow 服务 */
-const NOTE_WINDOW: Omit<FloatingSpec, 'id' | 'alwaysOnTop' | 'bounds'> = {
+const NOTE_WINDOW: Omit<FloatingSpec, 'id' | 'alwaysOnTop' | 'bounds' | 'collapsed'> = {
   kind: 'note',
   defaultSize: { width: 320, height: 300 },
   minSize: { width: 220, height: 160 },
@@ -258,7 +258,13 @@ export function createFloatingNote(
 
   commit([note, ...state]);
   flush();
-  void showFloatingWindow({ ...NOTE_WINDOW, id: note.id, alwaysOnTop, bounds });
+  void showFloatingWindow({
+    ...NOTE_WINDOW,
+    id: note.id,
+    alwaysOnTop,
+    collapsed: false,
+    bounds,
+  });
 
   return note.id;
 }
@@ -319,7 +325,13 @@ export function setFloating(id: string, floating: boolean): void {
   commit(state.map((item) => (item.id === id ? { ...item, floating } : item)));
 
   if (floating) {
-    void showFloatingWindow({ ...NOTE_WINDOW, id, alwaysOnTop: note.alwaysOnTop, bounds: note.bounds });
+    void showFloatingWindow({
+      ...NOTE_WINDOW,
+      id,
+      alwaysOnTop: note.alwaysOnTop,
+      collapsed: note.collapsed,
+      bounds: note.bounds,
+    });
   } else {
     void hideFloatingWindow('note', id);
   }
@@ -365,6 +377,12 @@ export function restoreFloatingWindows(): void {
   if (floating.length === 0) return;
 
   void restoreWindows(
-    floating.map((note) => ({ ...NOTE_WINDOW, id: note.id, alwaysOnTop: note.alwaysOnTop, bounds: note.bounds })),
+    floating.map((note) => ({
+      ...NOTE_WINDOW,
+      id: note.id,
+      alwaysOnTop: note.alwaysOnTop,
+      collapsed: note.collapsed,
+      bounds: note.bounds,
+    })),
   );
 }

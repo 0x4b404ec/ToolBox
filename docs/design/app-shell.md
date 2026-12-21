@@ -98,7 +98,7 @@ export interface ToolModule {
 
 **标题头与折叠**：顶栏显示正文第一行作为标题（空便签显示「无标题便签」），标题区同时就是拖动区。折叠后只留标题栏，行为对齐 macOS 便签的卷起。
 
-折叠在桌面端**必须同时把真实窗口缩到标题栏高度**。桌面端没有外边距，高度就是 `FLOATING_WINDOW_COLLAPSED_HEIGHT`（34）；浏览器模拟浮层含 18px 上下间距，用 `FLOATING_COLLAPSED_HEIGHT`（34 + 18×2 = 70）。展开时按 `bounds.height` 还原。这组数值集中放在 `shell/floatingGeometry.ts`，必须与 `floating-card.css` 里 `.fc-window` / `.fc-float` 的 padding、`.fc__head` 的高度一致。
+折叠在桌面端**必须同时把真实窗口缩到标题栏高度**。桌面端没有外边距，高度就是 `FLOATING_WINDOW_COLLAPSED_HEIGHT`（34）；浏览器模拟浮层含 18px 上下间距，用 `FLOATING_COLLAPSED_HEIGHT`（34 + 18×2 = 70）。展开时按 `bounds.height` 还原。这组数值集中放在 `shell/floatingGeometry.ts`，必须与 `floating-card.css` 里 `.fc-window` / `.fc-float` 的 padding、`.fc__head` 的高度一致。新建或恢复浮窗时（`showFloatingWindow`）也要按 `collapsed` 计算初始高度，不能只依赖切换时的 `setFloatingCollapsed`，否则折叠便签重启或重新浮出后窗口仍是展开高度，下面多出的透明区域会挡住桌面点击。浏览器模拟浮层的外层 padding 设 `pointer-events: none`，只有卡片本身接收事件。
 
 **缩放**：右下角有 16px 热区。桌面端不在拖拽里逐帧走 IPC，而是调 `startResizeDragging('SouthEast')` 把缩放交给系统，尺寸变化经 `onResized` 去抖 250ms 回写 `bounds`（`useFloatingResizePersist`）；折叠态的高度是程序设的，不参与回写，否则展开会变成 34px。范围按工具给：便签 220×160 ～ 620×620，甘特图 380×260 ～ 1000×800。
 

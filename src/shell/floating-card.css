@@ -11,11 +11,17 @@
   padding: 0;
 }
 
-/* fixed：浏览器里模拟的另一扇窗口。层级低于弹窗（50），否则遮罩盖不住浮窗 */
+/* fixed：浏览器里模拟的另一扇窗口。层级低于弹窗（50），否则遮罩盖不住浮窗。
+   外层透明 padding 不接收指针事件，点击直接穿透到下层，避免视觉留白变成点击挡板。 */
 .fc-float {
   position: fixed;
   z-index: 40;
   padding: 18px;
+  pointer-events: none;
+}
+
+.fc-float > .fc__card {
+  pointer-events: auto;
 }
 
 .fc__card {
